@@ -3,8 +3,8 @@ import { useState } from "react";
 type CheckName = "health" | "database";
 
 const endpoint: Record<CheckName, string> = {
-  health: "/health",
-  database: "/health/db",
+  health: "/api/health",
+  database: "/api/health/db",
 };
 
 function formatResponse(body: string): string {

@@ -5,11 +5,11 @@ export const app = express();
 
 app.use(express.json());
 
-app.get("/health", (_request, response) => {
+app.get("/api/health", (_request, response) => {
   response.json({ status: "ok" });
 });
 
-app.get("/health/db", async (_request, response) => {
+app.get("/api/health/db", async (_request, response) => {
   try {
     await pool.query("SELECT 1");
     response.json({ status: "ok", database: "connected" });
