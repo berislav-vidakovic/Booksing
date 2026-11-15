@@ -1,8 +1,8 @@
 client/node_modules/
 client/dist/
 
-server/node_modules/
-server/dist/
-server/.env
-server/*.log
+services/books/node_modules/
+services/books/dist/
+services/books/.env
+services/books/*.log
 
