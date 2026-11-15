@@ -58,5 +58,4 @@ jobs:
             cd /var/www/booksing/services/books
             npm ci --omit=dev
             sudo systemctl restart books
-            sudo systemctl status books --no-pager
           EOF
