@@ -18,3 +18,28 @@ app.get("/api/health/db", async (_request, response) => {
     response.status(503).json({ status: "error", database: "unavailable" });
   }
 });
+
+app.get("/api/getbooks", async (_request, response) => {
+  try {
+    const result = await pool.query(`
+      SELECT id, title, author, image_path, notes
+      FROM book
+      ORDER BY title ASC
+    `);
+
+    response.json({
+      status: "ok",
+      count: result.rowCount,
+      books: result.rows
+    });
+
+  } catch (error) {
+    console.error("Failed to fetch books:", error);
+
+    response.status(500).json({
+      status: "error",
+      message: "Failed to retrieve books"
+    });
+  }
+});
+

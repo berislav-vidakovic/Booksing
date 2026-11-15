@@ -1,32 +1,25 @@
 import { useState } from "react";
+import { formatResponse, getBooks } from "./books";
 
 type CheckName = "health" | "database";
 
-const endpoint: Record<CheckName, string> = {
+const healthEndpoint: Record<CheckName, string> = {
   health: "/api/health",
   database: "/api/health/db",
 };
 
-function formatResponse(body: string): string {
-  try {
-    return JSON.stringify(JSON.parse(body));
-  } catch {
-    return body || "The server returned an empty response.";
-  }
-}
 
 function App() {
-  const [healthMessage, setHealthMessage] = useState("Not checked yet.");
   const [databaseMessage, setDatabaseMessage] = useState("Not checked yet.");
+  const [booksMessage, setBooksMessage] = useState("No books loaded yet.");
   const [loading, setLoading] = useState<CheckName | null>(null);
 
   async function check(name: CheckName) {
     setLoading(name);
-    const setMessage =
-      name === "health" ? setHealthMessage : setDatabaseMessage;
+    const setMessage = setDatabaseMessage;
 
     try {
-      const response: Response = await fetch(endpoint[name]);
+      const response: Response = await fetch(healthEndpoint[name]);
       const body: string = await response.text();
       const result = formatResponse(body);
       setMessage(
@@ -48,24 +41,28 @@ function App() {
       <section className="check">
         <button
           disabled={loading !== null}
-          onClick={() => void check("health")}
+          onClick={() => void check("database")}
           type="button"
         >
-          {loading === "health" ? "Checking…" : "Health check"}
+          {loading === "database" ? "Checking…" : "Health check"}
         </button>
-        <p aria-live="polite">{healthMessage}</p>
+        <p aria-live="polite">{databaseMessage}</p>
       </section>
 
       <section className="check">
         <button
           disabled={loading !== null}
-          onClick={() => void check("database")}
+          onClick={() => void getBooks(setBooksMessage)}
           type="button"
         >
-          {loading === "database" ? "Checking…" : "DB health check"}
+          {"View Books"}
         </button>
-        <p aria-live="polite">{databaseMessage}</p>
+        <p aria-live="polite">{booksMessage}</p>
       </section>
+
+
+
+
     </main>
   );
 }

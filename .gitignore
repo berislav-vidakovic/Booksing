@@ -6,3 +6,5 @@ services/books/dist/
 .env
 services/books/*.log
 
+images/
+
