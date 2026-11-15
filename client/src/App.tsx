@@ -11,7 +11,7 @@ const healthEndpoint: Record<CheckName, string> = {
 
 function App() {
   const [databaseMessage, setDatabaseMessage] = useState("Not checked yet.");
-  const [booksMessage, setBooksMessage] = useState("No books loaded yet.");
+  const [booksMessage, setBooksMessage] = useState(JSON.stringify({"message":"No books loaded yet."}));
   const [loading, setLoading] = useState<CheckName | null>(null);
 
   async function check(name: CheckName) {
@@ -57,7 +57,11 @@ function App() {
         >
           {"View Books"}
         </button>
-        <p aria-live="polite">{booksMessage}</p>
+       <pre aria-live="polite">
+        {booksMessage
+          ? JSON.stringify(JSON.parse(booksMessage), null, 2)
+          : ""}
+      </pre>
       </section>
 
 
