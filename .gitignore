@@ -3,6 +3,6 @@ client/dist/
 
 services/books/node_modules/
 services/books/dist/
-services/books/.env
+.env
 services/books/*.log
 
