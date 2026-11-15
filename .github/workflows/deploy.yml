@@ -1,0 +1,62 @@
+name: Deploy Booksing
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build React client
+        working-directory: client
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build Node.js backend
+        working-directory: services/books
+        run: |
+          npm ci
+          npm run build
+
+      - name: Configure SSH
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -p 2026 barryonweb.com >> ~/.ssh/known_hosts
+
+      - name: Deploy React client
+        run: |
+          scp -P 2026 -r client/dist/* \
+            barry75@barryonweb.com:/var/www/booksing/client/
+
+      - name: Deploy Node.js backend
+        run: |
+          scp -P 2026 -r services/books/dist/* \
+            barry75@barryonweb.com:/var/www/booksing/services/books/
+
+          scp -P 2026 \
+            services/books/package.json \
+            services/books/package-lock.json \
+            barry75@barryonweb.com:/var/www/booksing/services/books/
+
+      - name: Install production dependencies and restart service
+        run: |
+          ssh -p 2026 barry75@barryonweb.com << 'EOF'
+            set -e
+            cd /var/www/booksing/services/books
+            npm ci --omit=dev
+            sudo systemctl restart books
+            sudo systemctl status books --no-pager
+          EOF
