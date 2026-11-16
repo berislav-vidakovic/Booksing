@@ -1,6 +1,8 @@
 
 export type ApiEndpoint = "getBooks" | "addBook";
 
+let bookImageRoot: string = ''; 
+
 export const endpoint: Record<ApiEndpoint, string> = {
   getBooks: "/api/getbooks",
   addBook: "/api/addbook",
@@ -8,7 +10,15 @@ export const endpoint: Record<ApiEndpoint, string> = {
 
 export function formatResponse(body: string): string {
   try {
-    return JSON.stringify(JSON.parse(body));
+    const json = JSON.parse(body);
+    if( json.settings ){
+      for( let setting of json.settings )
+        if( setting.key == 'bookImageRoot'){
+          bookImageRoot = setting.value;
+          break;
+        }
+    }
+    return JSON.stringify(json);
   } catch {
     return body || "The server returned an empty response.";
   }
@@ -22,7 +32,7 @@ export async function getBooks(setBooksMessage: React.Dispatch<React.SetStateAct
       const result = formatResponse(body);
       setBooksMessage(
         response.ok
-          ? result
+          ?  JSON.stringify({imgRootDir:bookImageRoot, ...JSON.parse(result)  }) 
           : `HTTP ${response.status}: ${result}`,
       );
     } catch (error) {

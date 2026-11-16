@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { formatResponse, getBooks } from "./books";
+import { formatResponse, getBooks  } from "./books";
 
 type CheckName = "health" | "database";
 
@@ -8,9 +8,16 @@ const healthEndpoint: Record<CheckName, string> = {
   database: "/api/health/db",
 };
 
+function prettyPrint(message: string): string {
+  try {
+    return JSON.stringify(JSON.parse(message), null, 2);
+  } catch {
+    return message;
+  }
+}
 
 function App() {
-  const [databaseMessage, setDatabaseMessage] = useState("Not checked yet.");
+  const [databaseMessage, setDatabaseMessage] = useState(JSON.stringify({"message":"No DB connection checked yet."}));
   const [booksMessage, setBooksMessage] = useState(JSON.stringify({"message":"No books loaded yet."}));
   const [loading, setLoading] = useState<CheckName | null>(null);
 
@@ -27,6 +34,7 @@ function App() {
           ? result
           : `HTTP ${response.status}: ${result}`,
       );
+
     } catch (error) {
       setMessage(
         error instanceof Error ? `Request failed: ${error.message}` : "Request failed.",
@@ -46,7 +54,9 @@ function App() {
         >
           {loading === "database" ? "Checking…" : "Health check"}
         </button>
-        <p aria-live="polite">{databaseMessage}</p>
+        <pre aria-live="polite">
+          {prettyPrint(databaseMessage)}
+        </pre>
       </section>
 
       <section className="check">
@@ -58,14 +68,9 @@ function App() {
           {"View Books"}
         </button>
        <pre aria-live="polite">
-        {booksMessage
-          ? JSON.stringify(JSON.parse(booksMessage), null, 2)
-          : ""}
+        {prettyPrint(booksMessage)}
       </pre>
       </section>
-
-
-
 
     </main>
   );

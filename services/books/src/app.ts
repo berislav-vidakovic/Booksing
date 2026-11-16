@@ -11,8 +11,11 @@ app.get("/api/health", (_request, response) => {
 
 app.get("/api/health/db", async (_request, response) => {
   try {
-    await pool.query("SELECT 1");
-    response.json({ status: "ok", database: "connected" });
+    const res = await pool.query("SELECT * FROM settings");
+    response.json({ status: "ok", 
+                    database: "connected",
+                    settings: res.rows
+                  });
   } catch (error) {
     console.error("Database health check failed:", error);
     response.status(503).json({ status: "error", database: "unavailable" });
