@@ -21,6 +21,9 @@ function App() {
   const [booksMessage, setBooksMessage] = useState(JSON.stringify({"message":"No books loaded yet."}));
   const [loading, setLoading] = useState<CheckName | null>(null);
 
+  const [books, setBooks] = useState<string[]>(["images/flinch.png", "images/dracula.png", "images/evelyn.png"]);
+  const [currentIndex, setCurrentIndex] = useState(0);
+
   async function check(name: CheckName) {
     setLoading(name);
     const setMessage = setDatabaseMessage;
@@ -43,6 +46,11 @@ function App() {
       setLoading(null);
     }
   }
+
+  const currentBook = books.length ? books[currentIndex] : {};
+  const currentImageSrc = books[currentIndex];
+  //src={`http://localhost:3000/api/books/${currentBook.id}/image`}
+
 
   return (
     <main>
@@ -67,9 +75,30 @@ function App() {
         >
           {"View Books"}
         </button>
-       <pre aria-live="polite">
-        {prettyPrint(booksMessage)}
-      </pre>
+        <button
+          type="button"
+          style={{ marginLeft: "8px" }} 
+          onClick={() => setCurrentIndex((currentIndex-1+books.length)%3)}
+        >
+          {"Previous"}
+        </button>
+        <button
+          type="button"
+          style={{ marginLeft: "8px" }} 
+          onClick={() => setCurrentIndex((currentIndex+1)%3)}
+        >
+          {"Next"}
+        </button>
+
+        <br />
+        <br />
+        <div>
+          <img 
+            style={{ height: "400px" }} 
+            src={currentImageSrc}
+            />
+        </div>
+
       </section>
 
     </main>
