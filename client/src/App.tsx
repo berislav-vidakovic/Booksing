@@ -99,7 +99,7 @@ function App() {
         <div>
           <img 
             style={{ height: "400px" }} 
-            src={books.length ? books[currentIndex].imgFullPath : ""}
+            src={books.length ? `${books[currentIndex].imageUrl}`: ""}
             />
         <p> {books.length ? `Author ${books[currentIndex].author}` : ""} </p>          
         <p> {books.length ? `Title ${books[currentIndex].title}` : ""} </p>          

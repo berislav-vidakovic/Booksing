@@ -5,8 +5,9 @@ let bookImageRoot: string = '';
 export type book = {
   author: string;
   title: string;
-  imgFullPath: string;
+  id: string;
   notes: string;
+  imageUrl: string;
 }
 
 
@@ -31,6 +32,8 @@ export function formatResponse(body: string): string {
   }
 }
 
+const books: book[] = [];
+
 export async function getBooks(setBooks: React.Dispatch<React.SetStateAction<book[]>>) {
   try {
     const response: Response = await fetch(endpoint.getBooks);
@@ -38,31 +41,17 @@ export async function getBooks(setBooks: React.Dispatch<React.SetStateAction<boo
     const result = formatResponse(body);
     if( response.ok ) {
       const json = JSON.parse(result);
-      /* 
-      "books": [
-        {
-            "id": "69eca427-ffd7-4568-b43c-321ee5a5c278",
-            "title": "Dracula",
-            "author": "Bram Stoker",
-            "image_path": "dracula.png",
-            "notes": "In Progress"
-        }, 
-        export type book = {
-          author: string;
-          title: string;
-          imgFullPath: string;
-          notes: string;
-        }
-        
-        */
-      const books: book[] = [];
       for( let aBook of json.books ){
+        const imgFile = aBook.image_path;
+        const imageUrl: string = await getBookImage(aBook.id, imgFile);
         books.push({ author: aBook.author,
                     title: aBook.title,
-                    imgFullPath: 'images/'+aBook.image_path,
-                    notes: aBook.notes
+                    id: aBook.id,
+                    notes: aBook.notes,
+                    imageUrl
         })
       };
+
       setBooks(books);
     }
   } catch (error) {
@@ -75,4 +64,18 @@ export async function getBooks(setBooks: React.Dispatch<React.SetStateAction<boo
   }
 }
 
+async function getBookImage(bookId: string, imgFile: string): Promise<string> {
 
+  // Development: use local dummy images
+  if (import.meta.env.DEV) {
+    return `/images/${imgFile}`;
+  }
+
+  const response = await fetch(`/api/books/${bookId}/image`);
+
+  if (!response.ok) {
+    throw new Error(`Could not retrieve image for book ${bookId}`);
+  }
+  const imageBlob = await response.blob();
+  return URL.createObjectURL(imageBlob);
+}
