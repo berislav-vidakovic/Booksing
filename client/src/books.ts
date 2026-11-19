@@ -41,6 +41,7 @@ export async function getBooks(setBooks: React.Dispatch<React.SetStateAction<boo
     const result = formatResponse(body);
     if( response.ok ) {
       const json = JSON.parse(result);
+      books.length = 0;
       for( let aBook of json.books ){
         const imgFile = aBook.image_path;
         const imageUrl: string = await getBookImage(aBook.id, imgFile);

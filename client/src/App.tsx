@@ -92,7 +92,7 @@ function App() {
 
         <br />
         <p>
-          {books.length ? `Loaded ${books.length} book(s)- showing ${currentIndex+1} of ${books.length}` : "(no books loaded)"}
+          {books.length ? `Loaded book(s) - showing ${currentIndex+1} of ${books.length}` : "(no books loaded)"}
         </p>
         <br />
 
