@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { formatResponse, getBooks  } from "./books";
+import { formatResponse, getBooks, type book  } from "./books";
 
 type CheckName = "health" | "database";
 
@@ -16,12 +16,12 @@ function prettyPrint(message: string): string {
   }
 }
 
+
 function App() {
   const [databaseMessage, setDatabaseMessage] = useState(JSON.stringify({"message":"No DB connection checked yet."}));
-  const [booksMessage, setBooksMessage] = useState(JSON.stringify({"message":"No books loaded yet."}));
   const [loading, setLoading] = useState<CheckName | null>(null);
 
-  const [books, setBooks] = useState<string[]>(["images/flinch.png", "images/dracula.png", "images/evelyn.png"]);
+  const [books, setBooks] = useState<book[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
 
   async function check(name: CheckName) {
@@ -47,9 +47,9 @@ function App() {
     }
   }
 
-  const currentBook = books.length ? books[currentIndex] : {};
-  const currentImageSrc = books[currentIndex];
-  //src={`http://localhost:3000/api/books/${currentBook.id}/image`}
+  //const [books, setBooks] = useState<book[]>([]);
+  //const [currentIndex, setCurrentIndex] = useState(0);
+
 
 
   return (
@@ -70,7 +70,7 @@ function App() {
       <section className="check">
         <button
           disabled={loading !== null}
-          onClick={() => void getBooks(setBooksMessage)}
+          onClick={() => void getBooks(setBooks)}
           type="button"
         >
           {"View Books"}
@@ -91,12 +91,18 @@ function App() {
         </button>
 
         <br />
+        <p>
+          {books.length ? `Loaded ${books.length} book(s)- showing ${currentIndex+1} of ${books.length}` : "(no books loaded)"}
+        </p>
         <br />
+
         <div>
           <img 
             style={{ height: "400px" }} 
-            src={currentImageSrc}
+            src={books.length ? books[currentIndex].imgFullPath : ""}
             />
+        <p> {books.length ? `Author ${books[currentIndex].author}` : ""} </p>          
+        <p> {books.length ? `Title ${books[currentIndex].title}` : ""} </p>          
         </div>
 
       </section>
