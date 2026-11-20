@@ -3,6 +3,8 @@ import { formatResponse, getBooks, type book  } from "./books";
 
 type CheckName = "health" | "database";
 
+type modes = "offline" | "view" | "edit" | "create" | "delete";
+
 const healthEndpoint: Record<CheckName, string> = {
   health: "/api/health",
   database: "/api/health/db",
@@ -16,13 +18,14 @@ function prettyPrint(message: string): string {
   }
 }
 
-
 function App() {
   const [databaseMessage, setDatabaseMessage] = useState(JSON.stringify({"message":"No DB connection checked yet."}));
   const [loading, setLoading] = useState<CheckName | null>(null);
 
   const [books, setBooks] = useState<book[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [mainHeader, setMainHeader] = useState<string>("Booksing (offline)");
+  const [mode, setMode] = useState<modes>("offline");
 
   async function check(name: CheckName) {
     setLoading(name);
@@ -47,63 +50,167 @@ function App() {
     }
   }
 
-  //const [books, setBooks] = useState<book[]>([]);
-  //const [currentIndex, setCurrentIndex] = useState(0);
+  async function onModeView() {
+    await getBooks(setBooks);
+    setMode("view");
+    setMainHeader("View Book");
+  }
 
+  async function onModeAdd() {
+    setMode("create");
+    setMainHeader("Add Book");
+  }
+
+   async function onModeEdit() {
+    setMode("edit");
+    setMainHeader("Edit Book");
+  }
+
+   async function onModeDelete() {
+    setMode("delete");
+    setMainHeader("Delete Book");
+  }
 
 
   return (
     <main>
       <section className="check">
-        <button
-          disabled={loading !== null}
-          onClick={() => void check("database")}
-          type="button"
-        >
-          {loading === "database" ? "Checking…" : "Health check"}
-        </button>
-        <pre aria-live="polite">
-          {prettyPrint(databaseMessage)}
-        </pre>
+        <h2>{mainHeader}</h2>
       </section>
 
       <section className="check">
-        <button
-          disabled={loading !== null}
-          onClick={() => void getBooks(setBooks)}
-          type="button"
-        >
-          {"View Books"}
-        </button>
-        <button
-          type="button"
-          style={{ marginLeft: "8px" }} 
-          onClick={() => setCurrentIndex((currentIndex-1+books.length)%3)}
-        >
-          {"Previous"}
-        </button>
-        <button
-          type="button"
-          style={{ marginLeft: "8px" }} 
-          onClick={() => setCurrentIndex((currentIndex+1)%3)}
-        >
-          {"Next"}
-        </button>
 
-        <br />
-        <p>
-          {books.length ? `Loaded book(s) - showing ${currentIndex+1} of ${books.length}` : "(no books loaded)"}
-        </p>
-        <br />
-
+         <div className="d-flex align-items-center">
+        {/* Left-side buttons */}
         <div>
-          <img 
-            style={{ height: "400px" }} 
-            src={books.length ? `${books[currentIndex].imageUrl}`: ""}
-            />
-        <p> {books.length ? `Author ${books[currentIndex].author}` : ""} </p>          
-        <p> {books.length ? `Title ${books[currentIndex].title}` : ""} </p>          
+          <button
+            disabled={loading !== null}
+            onClick={() => void onModeView()}
+            type="button"
+            className="btn btn-primary ms-2"
+          >
+            {"View"}
+          </button>
+        
+
+          <button
+            type="button"
+            className="btn btn-success ms-2"
+            onClick={() => void onModeAdd()}
+
+          >
+            {"Add"}
+          </button>
+
+          <button
+            type="button"
+            className="btn btn-warning ms-2"
+            onClick={() => void onModeEdit()}
+
+          >
+            {"Edit"}
+          </button>
+
+          <button          
+            type="button"
+            className="btn btn-danger ms-2"
+            onClick={() => void onModeDelete()}
+
+          >
+            {"Delete"}
+          </button>
         </div>
+        <div className="ms-auto">
+          
+          { (mode == "edit" || mode=="create" || mode=="offline")  && <button
+
+            type="button"
+            className="btn btn-primary ms-2"
+          >
+            {"Save"}
+          </button>}
+
+          { (mode == "delete" || mode=="offline")  && <button
+
+            type="button"
+            className="btn btn-danger ms-2"
+          >
+            {"Confirm"}
+          </button>}
+          
+          { (mode == "view" || mode=="offline")  && <button
+            type="button"
+            className="btn btn-primary ms-2"
+            onClick={() => setCurrentIndex((currentIndex-1+books.length)%3)}
+          >
+            {"<<"}
+          </button>}
+
+          { (mode == "view" || mode=="offline")  && <button
+            type="button"
+            className="btn btn-primary ms-2"
+            onClick={() => setCurrentIndex((currentIndex+1)%3)}
+          >
+            {">>"}
+          </button>}
+
+        </div>
+        </div>
+
+        <br />
+         {books.length > 0 && (
+          <div className="book-display">
+            <img
+              className="book-cover"
+              src={books[currentIndex].imageUrl}
+              alt={books[currentIndex].title}
+            />
+
+            <div className="book-details">
+              <p>
+                {books.length ? `Loaded book(s) - showing ${currentIndex+1} of ${books.length}` : "(no books loaded)"}
+              </p>
+              <p>Author:</p>
+              <input 
+                type="text"
+                value={books[currentIndex].author}
+                readOnly={mode=="view"}
+              />
+              <br /> <br />
+              <p>Title:</p>
+              <input 
+                type="text"
+                value={books[currentIndex].title}
+                readOnly={mode=="view"}
+              />
+              <br /> <br />
+
+              <p>Notes:</p>
+              <input 
+                type="text"
+                value={books[currentIndex].notes}
+                readOnly={mode=="view"}
+              />
+              <br /> <br />
+
+              <p>Image:</p>
+              <input 
+                type="text"
+                value={books[currentIndex].imageUrl.split('/').at(-1)}
+                readOnly={mode=="view"}
+              />
+
+              { (mode == "create" || mode=="edit")  && <button
+                disabled={loading !== null}
+                onClick={() => void getBooks(setBooks)}
+                type="button"
+                className="btn btn-primary ms-2"
+              >
+                {"Browse..."}
+          </button>}
+            </div>
+          </div>
+        )}
 
       </section>
 

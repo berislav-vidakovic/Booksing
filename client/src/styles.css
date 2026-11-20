@@ -52,3 +52,21 @@ p {
   color: #485248;
   font-size: 14px;
 }
+
+
+.book-display {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  margin-top: 16px;
+}
+
+.book-cover {
+  height: 400px;
+  width: auto;
+  object-fit: contain;
+}
+
+.book-details {
+  padding-top: 2px;
+}
