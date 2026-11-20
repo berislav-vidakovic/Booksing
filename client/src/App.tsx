@@ -71,6 +71,10 @@ function App() {
     setMainHeader("Delete Book");
   }
 
+   async function onBrowse() {
+    //TODO: Open File dialog and select File
+  }
+
 
   return (
     <main>
@@ -202,7 +206,7 @@ function App() {
 
               { (mode == "create" || mode=="edit")  && <button
                 disabled={loading !== null}
-                onClick={() => void getBooks(setBooks)}
+                onClick={() => void onBrowse()}
                 type="button"
                 className="btn btn-primary ms-2"
               >
