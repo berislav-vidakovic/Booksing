@@ -27,6 +27,9 @@ function App() {
   const [mainHeader, setMainHeader] = useState<string>("Booksing (offline)");
   const [mode, setMode] = useState<modes>("offline");
 
+  const [selectedImage, setSelectedImage] = useState<string>("");
+  const [previewUrl, setPreviewUrl] = useState<string>("");
+
   async function check(name: CheckName) {
     setLoading(name);
     const setMessage = setDatabaseMessage;
@@ -54,6 +57,8 @@ function App() {
     await getBooks(setBooks);
     setMode("view");
     setMainHeader("View Book");
+    setSelectedImage("");
+    setPreviewUrl("");
   }
 
   async function onModeAdd() {
@@ -72,7 +77,18 @@ function App() {
   }
 
    async function onBrowse() {
-    //TODO: Open File dialog and select File
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
+
+    input.onchange = () => {
+      const file = input.files?.[0];
+      if (file) {
+        setSelectedImage(file.name);
+        setPreviewUrl(URL.createObjectURL(file));
+      }
+    };
+    input.click();
   }
 
 
@@ -166,7 +182,7 @@ function App() {
           <div className="book-display">
             <img
               className="book-cover"
-              src={books[currentIndex].imageUrl}
+              src={previewUrl || books[currentIndex].imageUrl}
               alt={books[currentIndex].title}
             />
 
@@ -200,7 +216,7 @@ function App() {
               <p>Image:</p>
               <input 
                 type="text"
-                value={books[currentIndex].imageUrl.split('/').at(-1)}
+                value={selectedImage || books[currentIndex].imageUrl.split('/').at(-1)}
                 readOnly={mode=="view"}
               />
 
