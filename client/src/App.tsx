@@ -24,7 +24,7 @@ type BookDraft = {
   notes: string;
   fileName: string;
 };
-
+ 
 
 
 function App() {
@@ -136,7 +136,7 @@ function App() {
       setMainHeader("Booksing (view)");
 
       // Clear the create form state
-      setDraft({ title: "", author: "", notes: "" });
+      setDraft({ title: "", author: "", notes: "", fileName: "" });
       setSelectedFile(null);
       setSelectedImage("");
       setPreviewUrl("");
