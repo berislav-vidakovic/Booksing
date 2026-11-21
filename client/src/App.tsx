@@ -56,7 +56,7 @@ function App() {
   async function onModeView() {
     await getBooks(setBooks);
     setMode("view");
-    setMainHeader("View Book");
+    setMainHeader("View Books");
     setSelectedImage("");
     setPreviewUrl("");
   }
@@ -95,7 +95,42 @@ function App() {
   return (
     <main>
       <section className="check">
+
+
         <h2>{mainHeader}</h2>
+        <hr />
+
+    <div className="d-flex flex-wrap gap-2">
+
+    <button
+      type="button"
+      className="btn btn-primary ms-2 text-start"
+      style={{ height: "100px", width: "16px", paddingLeft: "2px"}}
+      onClick={() => setCurrentIndex((currentIndex-1+books.length)%3)}
+    >
+      {"<"}
+    </button>
+
+      {books.map((book) => (
+        <div key={book.id}>
+          <img
+            className="bookcover-small"
+            src={book.imageUrl}
+            alt={book.title}
+          />
+        </div>
+      ))}
+
+    <button
+      type="button"
+      className="btn btn-primary ms-2 text-start"
+      style={{ height: "100px", width: "16px", paddingLeft: "2px"}}
+      onClick={() => setCurrentIndex((currentIndex-1+books.length)%3)}
+    >
+      {">"}
+    </button>
+    </div>
+
       </section>
 
       <section className="check">

@@ -70,3 +70,10 @@ p {
 .book-details {
   padding-top: 2px;
 }
+
+
+.bookcover-small {
+  height: 100px;
+  width: auto;
+  object-fit: contain;
+}
