@@ -65,6 +65,9 @@ p {
   height: auto;
   width: 250px;
   object-fit: contain;
+  border-color: grey;
+  border-width: 1px;
+  border-style: solid;
 }
 
 .book-details {

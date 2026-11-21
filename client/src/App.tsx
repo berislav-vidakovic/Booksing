@@ -18,11 +18,24 @@ function prettyPrint(message: string): string {
   }
 }
 
+type BookDraft = {
+  title: string;
+  author: string;
+  notes: string;
+  fileName: string;
+};
+
+
+
 function App() {
   const [databaseMessage, setDatabaseMessage] = useState(JSON.stringify({"message":"No DB connection checked yet."}));
   const [loading, setLoading] = useState<CheckName | null>(null);
 
   const [books, setBooks] = useState<book[]>([]);
+
+  const [draft, setDraft] = useState<BookDraft>({title: "",author: "",notes: "", fileName:""});
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+
   const [currentIndex, setCurrentIndex] = useState(0);
   const [mainHeader, setMainHeader] = useState<string>("Booksing (offline)");
   const [mode, setMode] = useState<modes>("offline");
@@ -62,11 +75,22 @@ function App() {
   }
 
   async function onModeAdd() {
+    setDraft({
+      title: "",
+      author: "",
+      notes: "",
+      fileName: ""
+    });
+
+    setSelectedFile(null);
+    setSelectedImage("");
+    setPreviewUrl("");
+
     setMode("create");
     setMainHeader("Add Book");
   }
 
-   async function onModeEdit() {
+  async function onModeEdit() {
     setMode("edit");
     setMainHeader("Edit Book");
   }
@@ -74,6 +98,52 @@ function App() {
    async function onModeDelete() {
     setMode("delete");
     setMainHeader("Delete Book");
+  }
+
+  async function onSave() {
+    if (mode !== "create") return;
+
+    // Basic validation
+    if (!draft.title.trim() || !draft.author.trim() || !selectedFile) {
+      alert("Please enter a title, author, and select a cover image.");
+      return;
+    }
+
+    // Prepare the multipart form data
+    const formData = new FormData();
+    formData.append("title", draft.title.trim());
+    formData.append("author", draft.author.trim());
+    formData.append("notes", draft.notes);
+    formData.append("image", selectedFile);
+    formData.append("image_file", draft.fileName);
+
+    try {
+      const response = await fetch("/api/books", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!response.ok) {
+        throw new Error(await response.text() || "Could not save book.");
+      }
+
+      // Reload books so imageUrl is populated using your existing logic
+      await getBooks(setBooks);
+
+      // Show the newly added book
+      setCurrentIndex(books.length - 1);
+      setMode("view");
+      setMainHeader("Booksing (view)");
+
+      // Clear the create form state
+      setDraft({ title: "", author: "", notes: "" });
+      setSelectedFile(null);
+      setSelectedImage("");
+      setPreviewUrl("");
+    } catch (error) {
+      console.error(error);
+      alert(error instanceof Error ? error.message : "Something went wrong.");
+    }
   }
 
    async function onBrowse() {
@@ -84,6 +154,7 @@ function App() {
     input.onchange = () => {
       const file = input.files?.[0];
       if (file) {
+        setSelectedFile(file);
         setSelectedImage(file.name);
         setPreviewUrl(URL.createObjectURL(file));
       }
@@ -104,7 +175,7 @@ function App() {
 
     <button
       type="button"
-      className="btn btn-primary ms-2 text-start"
+      className="btn btn-secondary ms-2 text-start"
       style={{ height: "100px", width: "16px", paddingLeft: "2px"}}
       onClick={() => setCurrentIndex((currentIndex-1+books.length)%3)}
     >
@@ -123,7 +194,7 @@ function App() {
 
     <button
       type="button"
-      className="btn btn-primary ms-2 text-start"
+      className="btn btn-secondary ms-0 text-start"
       style={{ height: "100px", width: "16px", paddingLeft: "2px"}}
       onClick={() => setCurrentIndex((currentIndex-1+books.length)%3)}
     >
@@ -181,6 +252,7 @@ function App() {
 
             type="button"
             className="btn btn-primary ms-2"
+            onClick={() => void onSave()}
           >
             {"Save"}
           </button>}
@@ -196,7 +268,7 @@ function App() {
           { (mode == "view" || mode=="offline")  && <button
             type="button"
             className="btn btn-primary ms-2"
-            onClick={() => setCurrentIndex((currentIndex-1+books.length)%3)}
+            onClick={() => setCurrentIndex((currentIndex-1+books.length)%books.length)}
           >
             {"<<"}
           </button>}
@@ -204,7 +276,7 @@ function App() {
           { (mode == "view" || mode=="offline")  && <button
             type="button"
             className="btn btn-primary ms-2"
-            onClick={() => setCurrentIndex((currentIndex+1)%3)}
+            onClick={() => setCurrentIndex((currentIndex+1)%books.length)}
           >
             {">>"}
           </button>}
@@ -213,46 +285,72 @@ function App() {
         </div>
 
         <br />
-         {books.length > 0 && (
+         {(books.length > 0 || mode === "create") && (
+
           <div className="book-display">
+
             <img
               className="book-cover"
-              src={previewUrl || books[currentIndex].imageUrl}
-              alt={books[currentIndex].title}
+              src={
+                previewUrl ||
+                (mode !== "create" && books.length > 0
+                  ? books[currentIndex].imageUrl
+                  : "")
+              }
+              alt="Book cover"
             />
 
             <div className="book-details">
               <p>
                 {books.length ? `Loaded book(s) - showing ${currentIndex+1} of ${books.length}` : "(no books loaded)"}
               </p>
+
               <p>Author:</p>
-              <input 
+              <input
                 type="text"
-                value={books[currentIndex].author}
-                readOnly={mode=="view"}
+                value={mode === "create" ? draft.author : books[currentIndex].author}
+                readOnly={mode === "view"}
+                onChange={(e) => setDraft({
+                  ...draft,
+                  author: e.target.value
+                })}
               />
+
+
               <br /> <br />
               <p>Title:</p>
               <input 
                 type="text"
-                value={books[currentIndex].title}
+                value={mode === "create" ? draft.title : books[currentIndex].title}
                 readOnly={mode=="view"}
+                onChange={(e) => setDraft({
+                  ...draft,
+                  title: e.target.value
+                })}
               />
               <br /> <br />
 
               <p>Notes:</p>
               <input 
                 type="text"
-                value={books[currentIndex].notes}
+                value={mode === "create" ? draft.notes : books[currentIndex].notes}
                 readOnly={mode=="view"}
+                onChange={(e) => setDraft({
+                  ...draft,
+                  notes: e.target.value
+                })}
               />
               <br /> <br />
 
               <p>Image:</p>
               <input 
                 type="text"
-                value={selectedImage || books[currentIndex].imageUrl.split('/').at(-1)}
+                value={mode === "create" ? draft.fileName : books[currentIndex].imageUrl.split('/').at(-1)}
                 readOnly={mode=="view"}
+                onChange={(e) => setDraft({
+                  ...draft,
+                  fileName: e.target.value
+                })}
               />
 
               { (mode == "create" || mode=="edit")  && <button

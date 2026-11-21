@@ -1,8 +1,12 @@
 import express from "express";
 import { pool } from "./db.js";
 import path from "path";
+import multer from "multer";
+import { randomUUID } from "crypto";
 
 export const app = express();
+
+const upload = multer();
 
 app.use(express.json());
 
@@ -82,5 +86,33 @@ app.get("/api/books/:id/image", async (request, response) => {
   } catch (error) {
     console.error(error);
     response.sendStatus(500);
+  }
+});
+
+
+app.post("/api/books", upload.single("image"), async (request, response) => {
+  try {
+    const { title, author, notes, image_file  } = request.body;
+    const id = randomUUID();
+
+    const result = await pool.query(
+      `INSERT INTO book (id, title, author, notes, image_path)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING id, title, author, notes, image_path`,
+      [id, title, author, notes, image_file ]
+    );
+
+    response.status(201).json({
+      status: "ok",
+      book: result.rows[0]
+    });
+
+  } catch (error) {
+    console.error("Failed to create book:", error);
+
+    response.status(500).json({
+      status: "error",
+      message: "Failed to create book"
+    });
   }
 });
