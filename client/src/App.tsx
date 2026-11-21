@@ -43,6 +43,11 @@ function App() {
   const [selectedImage, setSelectedImage] = useState<string>("");
   const [previewUrl, setPreviewUrl] = useState<string>("");
 
+  const sliderSize=8;
+  
+  const [sliderIdxFirst, setSliderIdxFirst] = useState<number>(0);
+
+
   async function check(name: CheckName) {
     setLoading(name);
     const setMessage = setDatabaseMessage;
@@ -95,10 +100,12 @@ function App() {
     setMainHeader("Edit Book");
   }
 
-   async function onModeDelete() {
+  async function onModeDelete() {
     setMode("delete");
     setMainHeader("Delete Book");
   }
+
+
 
   async function onSave() {
     if (mode !== "create") return;
@@ -162,6 +169,21 @@ function App() {
     input.click();
   }
 
+  async function sliderMove(step: number){
+    setSliderIdxFirst((sliderIdxFirst + step + books.length) % books.length);
+  }
+
+  function sliderBooks(): book[]{
+    let arranged: book[] = books;
+    arranged = books.slice(sliderIdxFirst, sliderIdxFirst + sliderSize);
+    let i = 0;
+    while( arranged.length < sliderSize){
+      arranged.push(books[i++]);
+    }
+
+    return arranged;
+  }
+
 
   return (
     <main>
@@ -171,32 +193,39 @@ function App() {
         <h2>{mainHeader}</h2>
         <hr />
 
+    <p>
+    {books.length 
+      ? `Showing ${sliderSize} out of ${books.length} loaded book(s)` 
+      : "(no books loaded)"}
+    </p>
+
     <div className="d-flex flex-wrap gap-2">
 
     <button
       type="button"
-      className="btn btn-secondary ms-2 text-start"
+      className="btn btn-outline-primary  ms-2 text-start"
       style={{ height: "100px", width: "16px", paddingLeft: "2px"}}
-      onClick={() => setCurrentIndex((currentIndex-1+books.length)%3)}
+      onClick={() => sliderMove(-1)}
     >
       {"<"}
     </button>
 
-      {books.map((book) => (
+      {books.length && sliderBooks().map((book) => (
         <div key={book.id}>
           <img
             className="bookcover-small"
             src={book.imageUrl}
             alt={book.title}
+            onClick={() => setCurrentIndex(books.findIndex(b=>b.id==book.id) )}
           />
         </div>
       ))}
 
     <button
       type="button"
-      className="btn btn-secondary ms-0 text-start"
+      className="btn btn-outline-primary ms-0 text-start"
       style={{ height: "100px", width: "16px", paddingLeft: "2px"}}
-      onClick={() => setCurrentIndex((currentIndex-1+books.length)%3)}
+      onClick={() => sliderMove(1)}
     >
       {">"}
     </button>
@@ -267,7 +296,7 @@ function App() {
           
           { (mode == "view" || mode=="offline")  && <button
             type="button"
-            className="btn btn-primary ms-2"
+            className="btn btn-outline-primary ms-2"
             onClick={() => setCurrentIndex((currentIndex-1+books.length)%books.length)}
           >
             {"<<"}
@@ -275,7 +304,7 @@ function App() {
 
           { (mode == "view" || mode=="offline")  && <button
             type="button"
-            className="btn btn-primary ms-2"
+            className="btn btn-outline-primary ms-2"
             onClick={() => setCurrentIndex((currentIndex+1)%books.length)}
           >
             {">>"}
