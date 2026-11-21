@@ -374,7 +374,7 @@ function App() {
               <p>Image:</p>
               <input 
                 type="text"
-                value={mode === "create" ? draft.fileName : books[currentIndex].imageUrl.split('/').at(-1)}
+                value={mode === "create" ? draft.fileName : books[currentIndex].imageFile}
                 readOnly={mode=="view"}
                 onChange={(e) => setDraft({
                   ...draft,

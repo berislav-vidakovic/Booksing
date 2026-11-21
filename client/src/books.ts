@@ -8,6 +8,7 @@ export type book = {
   id: string;
   notes: string;
   imageUrl: string;
+  imageFile: string;
 }
 
 
@@ -43,13 +44,14 @@ export async function getBooks(setBooks: React.Dispatch<React.SetStateAction<boo
       const json = JSON.parse(result);
       books.length = 0;
       for( let aBook of json.books ){
-        const imgFile = aBook.image_path;
-        const imageUrl: string = await getBookImage(aBook.id, imgFile);
+        const imageFile = aBook.image_path;
+        const imageUrl: string = await getBookImage(aBook.id, imageFile);
         books.push({ author: aBook.author,
                     title: aBook.title,
                     id: aBook.id,
                     notes: aBook.notes,
-                    imageUrl
+                    imageUrl,
+                    imageFile
         })
       };
 
