@@ -91,6 +91,7 @@ function App() {
     setSelectedImage("");
     setPreviewUrl("");
     setCurrentIndex(0);
+    setSliderIdxFirst(0);
 
     setFilteredBooks(books);
     setSearchFilter("");

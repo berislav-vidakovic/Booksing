@@ -32,7 +32,7 @@ app.get("/api/getbooks", async (_request, response) => {
     const result = await pool.query(`
       SELECT id, title, author, image_path, notes
       FROM book
-      ORDER BY title ASC
+      ORDER BY displayorder ASC NULLS LAST
     `);
 
     response.json({
