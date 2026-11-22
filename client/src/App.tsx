@@ -32,6 +32,7 @@ function App() {
   const [loading, setLoading] = useState<CheckName | null>(null);
 
   const [books, setBooks] = useState<book[]>([]);
+  const [filteredBooks, setFilteredBooks] = useState<book[]>(books);
   
   const [searchFilter, setSearchFilter] = useState<string>("");
 
@@ -81,12 +82,18 @@ function App() {
   }
 
   async function onLoadBooks() {
-    await getBooks(setBooks);
+    const books: book[] = await getBooks();
+    setBooks(books);
+    setFilteredBooks(books);
+
     setMode("view");
     setMainHeader("View Books");
     setSelectedImage("");
     setPreviewUrl("");
     setCurrentIndex(0);
+
+    setFilteredBooks(books);
+    setSearchFilter("");
   }
 
   async function onModeAdd() {
@@ -184,11 +191,11 @@ function App() {
   }
 
   function sliderBooks(): book[]{
-    let arranged: book[] = books;
-    arranged = books.slice(sliderIdxFirst, sliderIdxFirst + sliderSize);
+    let arranged: book[] = filteredBooks;
+    arranged = filteredBooks.slice(sliderIdxFirst, sliderIdxFirst + sliderSize);
     let i = 0;
     while( arranged.length < sliderSize){
-      arranged.push(books[i++]);
+      arranged.push(filteredBooks[i++]);
     }
 
     return arranged;
@@ -251,7 +258,7 @@ function App() {
       {"<"}
     </button>}
 
-      {books.length > 0 && sliderBooks().map((book) => (
+      {filteredBooks.length > 0 && sliderBooks().map((book) => (
         <div key={book.id}>
           <img
             className="bookcover-small"

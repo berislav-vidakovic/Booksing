@@ -33,9 +33,10 @@ export function formatResponse(body: string): string {
   }
 }
 
-const books: book[] = [];
 
-export async function getBooks(setBooks: React.Dispatch<React.SetStateAction<book[]>>) {
+export async function getBooks(): Promise<book[]> {
+  const books: book[] = [];
+
   try {
     const response: Response = await fetch(endpoint.getBooks);
     const body: string = await response.text();
@@ -54,13 +55,14 @@ export async function getBooks(setBooks: React.Dispatch<React.SetStateAction<boo
                     imageFile
         })
       };
-
-      setBooks(books);
     }
-  } catch (error) {
+    return books;
+  } 
+  catch (error) {
     console.error(
       error instanceof Error ? `Request failed: ${error.message}` : "Request failed.",
     );
+    return [];
   } 
   finally {
     console.log('TODO: setLoading(null)');
