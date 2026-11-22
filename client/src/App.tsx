@@ -74,11 +74,19 @@ function App() {
   }
 
   async function onModeView() {
+    setMode("view");
+    setMainHeader("View Books");
+    setSelectedImage("");
+    setPreviewUrl("");
+  }
+
+  async function onLoadBooks() {
     await getBooks(setBooks);
     setMode("view");
     setMainHeader("View Books");
     setSelectedImage("");
     setPreviewUrl("");
+    setCurrentIndex(0);
   }
 
   async function onModeAdd() {
@@ -205,6 +213,15 @@ function App() {
           ? `Showing ${sliderSize} out of ${books.length} loaded book(s)`
           : "(no books loaded)"}
       </p>
+
+      <button
+        disabled={loading !== null}
+        onClick={() => void onLoadBooks()}
+        type="button"
+        className="btn btn-outline-primary ms-2"
+      >
+        {"Load books"}
+      </button>
 
       <input
         type="text"
