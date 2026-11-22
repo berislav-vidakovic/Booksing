@@ -187,24 +187,34 @@ function App() {
   }
 
   async function sliderMove(step: number){
-    setSliderIdxFirst((sliderIdxFirst + step + books.length) % books.length);
-  }
-
-  function sliderBooks(): book[]{
-    let arranged: book[] = filteredBooks;
-    arranged = filteredBooks.slice(sliderIdxFirst, sliderIdxFirst + sliderSize);
-    let i = 0;
-    while( arranged.length < sliderSize){
-      arranged.push(filteredBooks[i++]);
-    }
-
-    return arranged;
+    setSliderIdxFirst((sliderIdxFirst + step + filteredBooks.length) % filteredBooks.length);
   }
 
   function filterBooks(pattern: string){
-    //setFilteredBooks(books.filter(b=>b.author.includes(pattern)));
+    setSliderIdxFirst(0);
+    setFilteredBooks(books.filter(
+      b=>b.author.toUpperCase().includes(pattern.toUpperCase()) ||
+         b.title.toUpperCase().includes(pattern.toUpperCase())
+    ));
   }
 
+  function sliderBooks(): book[]{
+    let sliderWindow: book[] = filteredBooks;
+
+    if( sliderSize > filteredBooks.length){
+
+    }
+    else { // - All filtered books visible, no Prev/Next buttons
+      sliderWindow = filteredBooks.slice(sliderIdxFirst, sliderIdxFirst + sliderSize);
+      let i = 0;
+      while( sliderWindow.length < sliderSize ){
+        const book: book = filteredBooks[i++];
+        sliderWindow.push(book);  
+      }
+    }
+
+    return sliderWindow;
+  }
 
   return (
     <main>
@@ -217,7 +227,7 @@ function App() {
     <div className="d-flex align-items-center justify-content-between gap-3 mb-2">
       <p className="mb-0">
         {books.length
-          ? `Showing ${sliderSize} out of ${books.length} loaded book(s)`
+          ? `Showing ${Math.min(filteredBooks.length, sliderSize)} out of ${books.length} loaded book(s)`
           : "(no books loaded)"}
       </p>
 
