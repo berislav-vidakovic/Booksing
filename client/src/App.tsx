@@ -152,7 +152,8 @@ function App() {
       }
 
       // Reload books so imageUrl is populated using your existing logic
-      await getBooks(setBooks);
+      const books = await getBooks();
+      setBooks(books);
 
       // Show the newly added book
       setCurrentIndex(books.length - 1);
@@ -249,6 +250,7 @@ function App() {
           type="text"
           className="form-control"
           placeholder="Search..."
+          value={searchFilter}
           onChange={(e) => {
             setSearchFilter(e.target.value);
             filterBooks(e.target.value);
