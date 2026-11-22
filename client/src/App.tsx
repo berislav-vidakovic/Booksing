@@ -32,6 +32,8 @@ function App() {
   const [loading, setLoading] = useState<CheckName | null>(null);
 
   const [books, setBooks] = useState<book[]>([]);
+  
+  const [searchFilter, setSearchFilter] = useState<string>("");
 
   const [draft, setDraft] = useState<BookDraft>({title: "",author: "",notes: "", fileName:""});
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -184,6 +186,10 @@ function App() {
     return arranged;
   }
 
+  function filterBooks(pattern: string){
+
+  }
+
 
   return (
     <main>
@@ -193,24 +199,37 @@ function App() {
         <h2>{mainHeader}</h2>
         <hr />
 
-    <p>
-    {books.length 
-      ? `Showing ${sliderSize} out of ${books.length} loaded book(s)` 
-      : "(no books loaded)"}
-    </p>
+    <div className="d-flex align-items-center justify-content-between gap-3 mb-2">
+      <p className="mb-0">
+        {books.length
+          ? `Showing ${sliderSize} out of ${books.length} loaded book(s)`
+          : "(no books loaded)"}
+      </p>
+
+      <input
+        type="text"
+        className="form-control"
+        style={{ maxWidth: "250px" }}
+        placeholder="Search..."
+        onChange={(e) => {
+          setSearchFilter(e.target.value);
+          filterBooks(e.target.value)
+        }}
+      />
+    </div>
 
     <div className="d-flex flex-wrap gap-2">
 
-    <button
+    {books.length > sliderSize && <button
       type="button"
       className="btn btn-outline-primary  ms-2 text-start"
       style={{ height: "100px", width: "16px", paddingLeft: "2px"}}
       onClick={() => sliderMove(-1)}
     >
       {"<"}
-    </button>
+    </button>}
 
-      {books.length && sliderBooks().map((book) => (
+      {books.length > 0 && sliderBooks().map((book) => (
         <div key={book.id}>
           <img
             className="bookcover-small"
@@ -221,14 +240,15 @@ function App() {
         </div>
       ))}
 
-    <button
+    {books.length > sliderSize && <button
       type="button"
       className="btn btn-outline-primary ms-0 text-start"
       style={{ height: "100px", width: "16px", paddingLeft: "2px"}}
       onClick={() => sliderMove(1)}
     >
       {">"}
-    </button>
+    </button>}
+
     </div>
 
       </section>
