@@ -223,16 +223,21 @@ function App() {
         {"Load books"}
       </button>
 
-      <input
-        type="text"
-        className="form-control"
-        style={{ maxWidth: "250px" }}
-        placeholder="Search..."
-        onChange={(e) => {
-          setSearchFilter(e.target.value);
-          filterBooks(e.target.value)
-        }}
-      />
+      <div className="input-group" style={{ maxWidth: "250px" }}>
+        <span className="input-group-text">
+          <i className="bi bi-search"></i>
+        </span>
+
+        <input
+          type="text"
+          className="form-control"
+          placeholder="Search..."
+          onChange={(e) => {
+            setSearchFilter(e.target.value);
+            filterBooks(e.target.value);
+          }}
+        />
+      </div>
     </div>
 
     <div className="d-flex flex-wrap gap-2">
