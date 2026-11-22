@@ -202,7 +202,7 @@ function App() {
   }
 
   function filterBooks(pattern: string){
-
+    //setFilteredBooks(books.filter(b=>b.author.includes(pattern)));
   }
 
 
@@ -249,7 +249,7 @@ function App() {
 
     <div className="d-flex flex-wrap gap-2">
 
-    {books.length > sliderSize && <button
+    {filteredBooks.length > sliderSize && <button
       type="button"
       className="btn btn-outline-primary  ms-2 text-start"
       style={{ height: "100px", width: "16px", paddingLeft: "2px"}}
@@ -269,7 +269,7 @@ function App() {
         </div>
       ))}
 
-    {books.length > sliderSize && <button
+    {filteredBooks.length > sliderSize && <button
       type="button"
       className="btn btn-outline-primary ms-0 text-start"
       style={{ height: "100px", width: "16px", paddingLeft: "2px"}}
