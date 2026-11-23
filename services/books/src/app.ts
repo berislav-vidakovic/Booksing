@@ -143,10 +143,10 @@ app.post("/api/books/update/:id", upload.single("image"), async (request, respon
   const { title, author, notes, image_file  } = request.body;
   const { id } = request.params;
   try {
-    if (!image_file) {
+    if (!image_file || !title || !author) {
       return response.status(400).json({
         status: "error",
-        message: "image_file is required",
+        message: "Mandatory field(s) missing",
       });
     }
 
@@ -158,8 +158,9 @@ app.post("/api/books/update/:id", upload.single("image"), async (request, respon
     }
 
     const result = await pool.query(
-      `INSERT INTO book (id, title, author, notes, image_path)
-       VALUES ($1, $2, $3, $4, $5)
+      `UPDATE book 
+       SET title=$2, author=$3, notes=$4, image_path=$5
+       WHERE id = $1
        RETURNING id, title, author, notes, image_path`,
       [id, title, author, notes, image_file ]
     );
@@ -170,11 +171,10 @@ app.post("/api/books/update/:id", upload.single("image"), async (request, respon
     });
   } 
   catch (error) {
-    console.error("Failed to create book:", error);
-
+    console.error("Failed to update book:", error);
     response.status(500).json({
       status: "error",
-      message: "Failed to create book"
+      message: "Failed to update book"
     });
   }
 });

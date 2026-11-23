@@ -140,6 +140,51 @@ function App() {
       console.log('Edit will send:', draft );
       console.log('Edit will send File:', selectedFile );
 
+      // Basic validation
+      if (!draft.title.trim() || !draft.author.trim() || !draft.fileName.trim()) {
+        alert("Please enter a title, author, and file name");
+        return;
+      }
+
+      // Prepare the multipart form data
+      const formData = new FormData();
+      formData.append("title", draft.title.trim());
+      formData.append("author", draft.author.trim());
+      formData.append("notes", draft.notes);
+      if( selectedFile )
+        formData.append("image", selectedFile);
+      formData.append("image_file", draft.fileName);
+
+      try {
+        const response = await fetch(`/api/books/update/${books[currentIndex].id}`, {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!response.ok) {
+          throw new Error(await response.text() || "Could not save book.");
+        }
+
+        // Reload books so imageUrl is populated using existing logic
+        const updated = await getBooks();
+        setBooks(updated);
+        setFilteredBooks(updated);
+
+        // Show the newly added book
+        setCurrentIndex(updated.length - 1);
+        setMode("view");
+        setMainHeader("Booksing (view)");
+
+        // Clear the create form state
+        setDraft({ title: "", author: "", notes: "", fileName: "" });
+        setSelectedFile(null);
+        setSelectedImage("");
+        setPreviewUrl("");
+      } catch (error) {
+        console.error(error);
+        alert(error instanceof Error ? error.message : "Something went wrong.");
+      }
+
     }
     else if (mode === "create") {
       // Basic validation
