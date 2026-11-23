@@ -23,6 +23,7 @@ type BookDraft = {
   author: string;
   notes: string;
   fileName: string;
+  id?: string;
 };
  
 
@@ -116,6 +117,16 @@ function App() {
   async function onModeEdit() {
     setMode("edit");
     setMainHeader("Edit Book");
+    setSelectedFile(null);
+
+    setDraft({
+      title: books[currentIndex].title,
+      author: books[currentIndex].author,
+      notes: books[currentIndex].notes,
+      fileName: books[currentIndex].imageFile
+    });
+
+    console.log("selectedFile=", selectedFile);
   }
 
   async function onModeDelete() {
@@ -126,49 +137,54 @@ function App() {
 
 
   async function onSave() {
-    if (mode !== "create") return;
+    if (mode === "edit") {
+      console.log('Edit will send:', draft );
+      console.log('Edit will send File:', selectedFile );
 
-    // Basic validation
-    if (!draft.title.trim() || !draft.author.trim() || !selectedFile) {
-      alert("Please enter a title, author, and select a cover image.");
-      return;
     }
-
-    // Prepare the multipart form data
-    const formData = new FormData();
-    formData.append("title", draft.title.trim());
-    formData.append("author", draft.author.trim());
-    formData.append("notes", draft.notes);
-    formData.append("image", selectedFile);
-    formData.append("image_file", draft.fileName);
-
-    try {
-      const response = await fetch("/api/books", {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!response.ok) {
-        throw new Error(await response.text() || "Could not save book.");
+    else if (mode === "create") {
+      // Basic validation
+      if (!draft.title.trim() || !draft.author.trim() || !selectedFile) {
+        alert("Please enter a title, author, and select a cover image.");
+        return;
       }
 
-      // Reload books so imageUrl is populated using your existing logic
-      const books = await getBooks();
-      setBooks(books);
+      // Prepare the multipart form data
+      const formData = new FormData();
+      formData.append("title", draft.title.trim());
+      formData.append("author", draft.author.trim());
+      formData.append("notes", draft.notes);
+      formData.append("image", selectedFile);
+      formData.append("image_file", draft.fileName);
 
-      // Show the newly added book
-      setCurrentIndex(books.length - 1);
-      setMode("view");
-      setMainHeader("Booksing (view)");
+      try {
+        const response = await fetch("/api/books", {
+          method: "POST",
+          body: formData,
+        });
 
-      // Clear the create form state
-      setDraft({ title: "", author: "", notes: "", fileName: "" });
-      setSelectedFile(null);
-      setSelectedImage("");
-      setPreviewUrl("");
-    } catch (error) {
-      console.error(error);
-      alert(error instanceof Error ? error.message : "Something went wrong.");
+        if (!response.ok) {
+          throw new Error(await response.text() || "Could not save book.");
+        }
+
+        // Reload books so imageUrl is populated using existing logic
+        const books = await getBooks();
+        setBooks(books);
+
+        // Show the newly added book
+        setCurrentIndex(books.length - 1);
+        setMode("view");
+        setMainHeader("Booksing (view)");
+
+        // Clear the create form state
+        setDraft({ title: "", author: "", notes: "", fileName: "" });
+        setSelectedFile(null);
+        setSelectedImage("");
+        setPreviewUrl("");
+      } catch (error) {
+        console.error(error);
+        alert(error instanceof Error ? error.message : "Something went wrong.");
+      }
     }
   }
 
@@ -183,6 +199,7 @@ function App() {
         setSelectedFile(file);
         setSelectedImage(file.name);
         setPreviewUrl(URL.createObjectURL(file));
+        console.log("onBrowse-selectedFile=", file);
       }
     };
     input.click();
@@ -399,7 +416,7 @@ function App() {
               <p>Author:</p>
               <input
                 type="text"
-                value={mode === "create" ? draft.author : books[currentIndex].author}
+                value={mode === "create" || mode == "edit" ? draft.author : books[currentIndex].author}
                 readOnly={mode === "view"}
                 onChange={(e) => setDraft({
                   ...draft,
@@ -412,7 +429,7 @@ function App() {
               <p>Title:</p>
               <input 
                 type="text"
-                value={mode === "create" ? draft.title : books[currentIndex].title}
+                value={mode === "create" || mode == "edit" ? draft.title : books[currentIndex].title}
                 readOnly={mode=="view"}
                 onChange={(e) => setDraft({
                   ...draft,
@@ -424,7 +441,7 @@ function App() {
               <p>Notes:</p>
               <input 
                 type="text"
-                value={mode === "create" ? draft.notes : books[currentIndex].notes}
+                value={mode === "create" || mode == "edit"  ? draft.notes : books[currentIndex].notes}
                 readOnly={mode=="view"}
                 onChange={(e) => setDraft({
                   ...draft,
@@ -436,7 +453,7 @@ function App() {
               <p>Image:</p>
               <input 
                 type="text"
-                value={mode === "create" ? draft.fileName : books[currentIndex].imageFile}
+                value={mode === "create" || mode == "edit" ? draft.fileName : books[currentIndex].imageFile}
                 readOnly={mode=="view"}
                 onChange={(e) => setDraft({
                   ...draft,
