@@ -23,7 +23,6 @@ type BookDraft = {
   author: string;
   notes: string;
   fileName: string;
-  id?: string;
 };
  
 
@@ -158,7 +157,7 @@ function App() {
       formData.append("image_file", draft.fileName);
 
       try {
-        const response = await fetch("/api/books", {
+        const response = await fetch("/api/books/add", {
           method: "POST",
           body: formData,
         });
