@@ -138,12 +138,47 @@ app.post("/api/books/add", upload.single("image"), async (request, response) => 
   }
 });
 
-/*
+
 app.post("/api/books/update/:id", upload.single("image"), async (request, response) => {
   const { title, author, notes, image_file  } = request.body;
   const { id } = request.params;
+  try {
+    if (!image_file) {
+      return response.status(400).json({
+        status: "error",
+        message: "image_file is required",
+      });
+    }
+
+    if (request.file ) {
+      if ( process.env.NODE_ENV === "development" )
+        console.log("Saving image file not supported for Dev");
+      else 
+        await saveImageFile(image_file, request.file);
+    }
+
+    const result = await pool.query(
+      `INSERT INTO book (id, title, author, notes, image_path)
+       VALUES ($1, $2, $3, $4, $5)
+       RETURNING id, title, author, notes, image_path`,
+      [id, title, author, notes, image_file ]
+    );
+
+    response.status(201).json({
+      status: "ok",
+      book: result.rows[0]
+    });
+  } 
+  catch (error) {
+    console.error("Failed to create book:", error);
+
+    response.status(500).json({
+      status: "error",
+      message: "Failed to create book"
+    });
+  }
 });
-*/
+
 
 async function saveImageFile(image_file: string, file: Express.Multer.File): Promise<void>
 {

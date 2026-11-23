@@ -169,6 +169,7 @@ function App() {
         // Reload books so imageUrl is populated using existing logic
         const books = await getBooks();
         setBooks(books);
+        setFilteredBooks(books);
 
         // Show the newly added book
         setCurrentIndex(books.length - 1);
