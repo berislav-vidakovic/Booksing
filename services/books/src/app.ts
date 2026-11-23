@@ -1,12 +1,18 @@
 import express from "express";
 import { pool } from "./db.js";
 import path from "path";
+import fs from "fs/promises";
 import multer from "multer";
 import { randomUUID } from "crypto";
 
 export const app = express();
 
-const upload = multer();
+const upload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5 MB
+  },
+});
 
 app.use(express.json());
 
@@ -93,6 +99,52 @@ app.get("/api/books/:id/image", async (request, response) => {
 app.post("/api/books", upload.single("image"), async (request, response) => {
   try {
     const { title, author, notes, image_file  } = request.body;
+
+    if (!image_file) {
+      return response.status(400).json({
+        status: "error",
+        message: "image_file is required",
+      });
+    }
+
+    if (request.file ) {
+      if ( process.env.NODE_ENV === "development" ){
+        console.log("Saving image file not supported for Dev");
+      }
+      else {
+        // Extract only the filename from a path, removing any directory components
+        const safeFileName = path.basename(image_file);
+
+        if (safeFileName !== image_file) {
+          return response.status(400).json({
+            status: "error",
+            message: "Invalid image filename",
+          });
+        }
+
+        // Get image root directory from PostgreSQL
+        const settingsResult = await pool.query(
+          `SELECT value FROM settings WHERE key = 'bookImageRoot'`
+        );
+
+        if (settingsResult.rows.length === 0) {
+          throw new Error("bookImageRoot setting not found");
+        }
+
+        const imageRoot = settingsResult.rows[0].value;
+
+        // Ensure directory exists
+        await fs.mkdir(imageRoot, { recursive: true });
+
+        // Full image path
+        const imagePath = path.join(imageRoot, safeFileName);
+
+        // Save uploaded image
+        await fs.writeFile(imagePath, request.file.buffer);
+      }
+    }
+
+
     const id = randomUUID();
 
     const result = await pool.query(

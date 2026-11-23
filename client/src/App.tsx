@@ -173,7 +173,7 @@ function App() {
   }
 
    async function onBrowse() {
-    const input = document.createElement("input");
+    const input: HTMLInputElement = document.createElement("input");
     input.type = "file";
     input.accept = "image/*";
 
