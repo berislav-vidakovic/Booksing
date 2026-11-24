@@ -52,6 +52,9 @@ function App() {
   
   const [sliderIdxFirst, setSliderIdxFirst] = useState<number>(0);
 
+  const [iconMode, setIconMode] = useState<string>("bi bi-eye  me-2");
+
+
 
   async function check(name: CheckName) {
     setLoading(name);
@@ -95,6 +98,8 @@ function App() {
     setPreviewUrl("");
 
     await updateMessage(currentBooks, 0);
+
+    setIconMode("bi bi-eye  me-2");
   }
 
   async function onLoadBooks() {
@@ -124,6 +129,10 @@ function App() {
 
     setMode("create");
     setMainHeader("Add Book");
+
+    setBookMessage(`Add new book ${books.length+1}`);
+
+    setIconMode("bi bi-plus-circle  me-2");
   }
 
   async function onModeEdit() {
@@ -139,11 +148,18 @@ function App() {
     });
 
     console.log("selectedFile=", selectedFile);
+
+    setBookMessage(`Edit book ${currentIndex+1}/${books.length}`);
+
+    setIconMode("bi bi-pencil-square  me-2");
   }
 
   async function onModeDelete() {
     setMode("delete");
     setMainHeader("Delete Book");
+    setBookMessage(`Delete book ${currentIndex+1}/${books.length}`);
+
+    setIconMode("bi bi-trash me-2");
   }
 
   async function onDelete() {
@@ -167,6 +183,8 @@ function App() {
         setCurrentBook(updated.length - 1);
         setMode("view");
         setMainHeader("Booksing (view)");
+
+        setBookMessage('Book deleted succesfully');
       } 
       catch (error) {
         console.error(error);
@@ -221,6 +239,9 @@ function App() {
         setSelectedFile(null);
         setSelectedImage("");
         setPreviewUrl("");
+
+        setBookMessage('Book updated succesfully');
+
       } catch (error) {
         console.error(error);
         alert(error instanceof Error ? error.message : "Something went wrong.");
@@ -267,6 +288,9 @@ function App() {
         setSelectedFile(null);
         setSelectedImage("");
         setPreviewUrl("");
+
+        setBookMessage('Book created succesfully');
+
       } catch (error) {
         console.error(error);
         alert(error instanceof Error ? error.message : "Something went wrong.");
@@ -439,6 +463,7 @@ function App() {
           >
             {"Delete"}
           </button>
+
         </div>
         <div className="ms-auto">
           
@@ -497,9 +522,10 @@ function App() {
             />
 
             <div className="book-details">
-              <p>
+              <h5>
+                <i className={iconMode}></i>
                 {bookMessage}
-              </p>
+              </h5>
 
               <p>Author:</p>
               <input
