@@ -34,6 +34,8 @@ function App() {
   const [books, setBooks] = useState<book[]>([]);
   const [filteredBooks, setFilteredBooks] = useState<book[]>(books);
   
+  const [bookMessage, setBookMessage] = useState<string>("(no book(s) loaded)");
+
   const [searchFilter, setSearchFilter] = useState<string>("");
 
   const [draft, setDraft] = useState<BookDraft>({title: "",author: "",notes: "", fileName:""});
@@ -74,11 +76,25 @@ function App() {
     }
   }
 
-  async function onModeView() {
+  async function setCurrentBook(index: number) {
+    setCurrentIndex(index);
+    updateMessage(undefined, index);
+  }
+
+  async function updateMessage(currentBooks?: book[], index?:number) {
+    const arrBooks = currentBooks ?? books;
+    const idx = index ?? currentIndex;
+    const msg = arrBooks.length ? `Showing book ${idx+1}/${arrBooks.length}` : "(no books loaded)"
+    setBookMessage(msg);
+  }
+
+  async function onModeView(currentBooks?: book[]) {
     setMode("view");
     setMainHeader("View Books");
     setSelectedImage("");
     setPreviewUrl("");
+
+    await updateMessage(currentBooks, 0);
   }
 
   async function onLoadBooks() {
@@ -86,11 +102,8 @@ function App() {
     setBooks(books);
     setFilteredBooks(books);
 
-    setMode("view");
-    setMainHeader("View Books");
-    setSelectedImage("");
-    setPreviewUrl("");
-    setCurrentIndex(0);
+    await onModeView(books);
+
     setSliderIdxFirst(0);
 
     setFilteredBooks(books);
@@ -150,8 +163,8 @@ function App() {
         setBooks(updated);
         setFilteredBooks(updated);
 
-        // Show the newly added book
-        setCurrentIndex(updated.length - 1);
+        // Show the last book
+        setCurrentBook(updated.length - 1);
         setMode("view");
         setMainHeader("Booksing (view)");
       } 
@@ -183,7 +196,8 @@ function App() {
       formData.append("image_file", draft.fileName);
 
       try {
-        const response = await fetch(`/api/books/update/${books[currentIndex].id}`, {
+        const bookId = books[currentIndex].id;
+        const response = await fetch(`/api/books/update/${bookId}`, {
           method: "POST",
           body: formData,
         });
@@ -197,8 +211,8 @@ function App() {
         setBooks(updated);
         setFilteredBooks(updated);
 
-        // Show the newly added book
-        setCurrentIndex(updated.length - 1);
+        // Show the updated book
+        setCurrentBook(updated.findIndex(b=>b.id==bookId));
         setMode("view");
         setMainHeader("Booksing (view)");
 
@@ -244,7 +258,7 @@ function App() {
         setFilteredBooks(books);
 
         // Show the newly added book
-        setCurrentIndex(books.length - 1);
+        setCurrentBook(books.length - 1);
         setMode("view");
         setMainHeader("Booksing (view)");
 
@@ -366,7 +380,7 @@ function App() {
             className="bookcover-small"
             src={book.imageUrl}
             alt={book.title}
-            onClick={() => setCurrentIndex(books.findIndex(b=>b.id==book.id) )}
+            onClick={() => setCurrentBook(books.findIndex(b=>b.id==book.id) )}
           />
         </div>
       ))}
@@ -450,7 +464,7 @@ function App() {
           { (mode == "view" || mode=="offline")  && <button
             type="button"
             className="btn btn-outline-primary ms-2"
-            onClick={() => setCurrentIndex((currentIndex-1+books.length)%books.length)}
+            onClick={() => setCurrentBook((currentIndex-1+books.length)%books.length)}
           >
             {"<<"}
           </button>}
@@ -458,7 +472,7 @@ function App() {
           { (mode == "view" || mode=="offline")  && <button
             type="button"
             className="btn btn-outline-primary ms-2"
-            onClick={() => setCurrentIndex((currentIndex+1)%books.length)}
+            onClick={() => setCurrentBook((currentIndex+1)%books.length)}
           >
             {">>"}
           </button>}
@@ -484,7 +498,7 @@ function App() {
 
             <div className="book-details">
               <p>
-                {books.length ? `Loaded book(s) - showing ${currentIndex+1} of ${books.length}` : "(no books loaded)"}
+                {bookMessage}
               </p>
 
               <p>Author:</p>
