@@ -133,6 +133,33 @@ function App() {
     setMainHeader("Delete Book");
   }
 
+  async function onDelete() {
+    if( mode != "delete") return;
+
+    try {
+        const response = await fetch(`/api/books/delete/${books[currentIndex].id}`, {
+          method: "POST"
+        });
+
+        if (!response.ok) {
+          throw new Error(await response.text() || "Could not delete book.");
+        }
+
+        // Reload books so imageUrl is populated using existing logic
+        const updated = await getBooks();
+        setBooks(updated);
+        setFilteredBooks(updated);
+
+        // Show the newly added book
+        setCurrentIndex(updated.length - 1);
+        setMode("view");
+        setMainHeader("Booksing (view)");
+      } 
+      catch (error) {
+        console.error(error);
+        alert(error instanceof Error ? error.message : "Something went wrong.");
+      }
+  }
 
 
   async function onSave() {
@@ -414,8 +441,10 @@ function App() {
 
             type="button"
             className="btn btn-danger ms-2"
+            onClick={() => void onDelete()}
           >
             {"Confirm"}
+
           </button>}
           
           { (mode == "view" || mode=="offline")  && <button

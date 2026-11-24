@@ -179,6 +179,35 @@ app.post("/api/books/update/:id", upload.single("image"), async (request, respon
   }
 });
 
+app.post("/api/books/delete/:id", async (request, response) => {
+  const { id } = request.params;
+  try {
+    if (!id) {
+      return response.status(400).json({
+        status: "error",
+        message: "Book ID is missing",
+      });
+    }
+
+    await pool.query(
+      `DELETE FROM book 
+       WHERE id = $1`,
+      [id]
+    );
+
+    response.status(200).json({
+      status: "ok"
+    });
+  } 
+  catch (error) {
+    console.error("Failed to delete book:", error);
+    response.status(500).json({
+      status: "error",
+      message: "Failed to delete book"
+    });
+  }
+});
+
 
 async function saveImageFile(image_file: string, file: Express.Multer.File): Promise<void>
 {
