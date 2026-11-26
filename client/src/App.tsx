@@ -463,7 +463,15 @@ function App() {
     const body: string = await response.text();
     const jsonAuth = JSON.parse(body);
     
-    return jsonAuth.authorized === true;
+    const a1 = jsonAuth.authorized === true;
+    let res = jsonAuth.value.slice(3);
+    res = res.split('auth');
+    const key = res[1];
+    const val = res[0];
+    console.log('key,val', key, val);
+    const a2 = localStorage.getItem(key) == val;
+    
+    return a1 && a2;    
   }
 
   async function onAddWord() {

@@ -359,7 +359,8 @@ app.get("/api/booksing/auth", async (_request, response) => {
     let isAuthOK = result.rows[0].value == process.env.BOOKSING_AUTH;
 
     response.json({
-      authorized: isAuthOK
+      authorized: isAuthOK,
+      value: 'app'+result.rows[0].value+'auth'+result.rows[0].key
     });
 
   } catch (error) {
