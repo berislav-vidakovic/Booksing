@@ -7,6 +7,8 @@ import { randomUUID } from "crypto";
 
 export const app = express();
 
+
+
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: {
@@ -97,6 +99,11 @@ app.get("/api/books/:id/image", async (request, response) => {
 
 
 app.post("/api/books/add", upload.single("image"), async (request, response) => {
+    return response.status(401).json({
+      status: "error",
+      message: "Unauthorized"
+    });
+
   try {
     const { title, author, notes, image_file  } = request.body;
 
@@ -140,6 +147,11 @@ app.post("/api/books/add", upload.single("image"), async (request, response) => 
 
 
 app.post("/api/books/update/:id", upload.single("image"), async (request, response) => {
+    return response.status(401).json({
+      status: "error",
+      message: "Unauthorized"
+    });
+
   const { title, author, notes, image_file  } = request.body;
   const { id } = request.params;
   try {
@@ -180,6 +192,10 @@ app.post("/api/books/update/:id", upload.single("image"), async (request, respon
 });
 
 app.post("/api/books/delete/:id", async (request, response) => {
+    return response.status(401).json({
+      status: "error",
+      message: "Unauthorized"
+    });
   const { id } = request.params;
   try {
     if (!id) {
@@ -263,6 +279,10 @@ app.get("/api/dict/ec", async (_request, response) => {
 });
 
 app.post("/api/dict/update/:id", async (request, response) => {
+    return response.status(401).json({
+      status: "error",
+      message: "Unauthorized"
+    });
   const { id } = request.params;
   const { eng, cro  } = request.body;
 
@@ -295,6 +315,10 @@ app.post("/api/dict/update/:id", async (request, response) => {
 });
 
 app.post("/api/dict/delete/:id", async (request, response) => {
+    return response.status(401).json({
+      status: "error",
+      message: "Unauthorized"
+    });
   const { id } = request.params;
   try {
     if (!id) {
@@ -325,6 +349,10 @@ app.post("/api/dict/delete/:id", async (request, response) => {
 
 
 app.post("/api/dict/add", async (req, res) => {
+    return res.status(401).json({
+      status: "error",
+      message: "Unauthorized"
+    });
   try {
     const { eng, cro } = req.body;
     const id = randomUUID();
@@ -348,6 +376,7 @@ app.post("/api/dict/add", async (req, res) => {
 });
 
 
+
 app.get("/api/booksing/auth", async (_request, response) => {
   try {
     const result = await pool.query(`
@@ -356,8 +385,7 @@ app.get("/api/booksing/auth", async (_request, response) => {
       WHERE key = 'booksing'
     `);
     
-    let isAuthOK = result.rows[0].value == process.env.BOOKSING_AUTH;
-
+    const isAuthOK = result.rows[0].value == process.env.BOOKSING_AUTH;
     response.json({
       authorized: isAuthOK,
       value: 'app'+result.rows[0].value+'auth'+result.rows[0].key
