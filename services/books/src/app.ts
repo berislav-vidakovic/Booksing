@@ -356,13 +356,10 @@ app.get("/api/booksing/auth", async (_request, response) => {
       WHERE key = 'booksing'
     `);
     
-    const key = result.rows[0].key;
-    const value = result.rows[0].value;
-    const resp = value+'XY1'+key;
+    let isAuthOK = result.rows[0].value == process.env.BOOKSING_AUTH;
+
     response.json({
-      status: "ok",
-      count: result.rowCount,
-      resp
+      authorized: isAuthOK
     });
 
   } catch (error) {

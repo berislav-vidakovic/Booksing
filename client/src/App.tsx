@@ -462,14 +462,8 @@ function App() {
     const response: Response = await fetch('/api/booksing/auth');
     const body: string = await response.text();
     const jsonAuth = JSON.parse(body);
-    if( jsonAuth.count != 1 )
-      return false;
-    const kvp = jsonAuth.resp.split('XY1');
-    const key = kvp[1];
-    const value = kvp[0];
-    console.log('key,value=', key, value, jsonAuth);
-
-    return localStorage.getItem(key) == value;
+    
+    return jsonAuth.authorized === true;
   }
 
   async function onAddWord() {
