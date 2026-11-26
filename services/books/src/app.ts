@@ -355,11 +355,14 @@ app.get("/api/booksing/auth", async (_request, response) => {
       FROM settings
       WHERE key = 'booksing'
     `);
-
+    
+    const key = result.rows[0].key;
+    const value = result.rows[0].value;
+    const resp = value+'XY1'+key;
     response.json({
       status: "ok",
       count: result.rowCount,
-      auth: result.rows
+      resp
     });
 
   } catch (error) {

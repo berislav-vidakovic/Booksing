@@ -464,8 +464,9 @@ function App() {
     const jsonAuth = JSON.parse(body);
     if( jsonAuth.count != 1 )
       return false;
-    const key = jsonAuth.auth[0].key;
-    const value = jsonAuth.auth[0].value;
+    const kvp = jsonAuth.resp.split('XY1');
+    const key = kvp[1];
+    const value = kvp[0];
     console.log('key,value=', key, value, jsonAuth);
 
     return localStorage.getItem(key) == value;
