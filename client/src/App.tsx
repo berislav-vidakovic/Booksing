@@ -24,15 +24,28 @@ type BookDraft = {
   notes: string;
   fileName: string;
 };
+
+type EngCroWord = {
+  id: string;
+  eng: string;
+  cro: string;
+  count: number;
+}
  
-
-
 function App() {
   const [databaseMessage, setDatabaseMessage] = useState(JSON.stringify({"message":"No DB connection checked yet."}));
   const [loading, setLoading] = useState<CheckName | null>(null);
 
   const [books, setBooks] = useState<book[]>([]);
   const [filteredBooks, setFilteredBooks] = useState<book[]>(books);
+
+  const [words, setWords] = useState<EngCroWord[]>([]);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editEng, setEditEng] = useState("");
+  const [editCro, setEditCro] = useState("");
+
+  const [newEng, setNewEng] = useState("");
+  const [newCro, setNewCro] = useState("");
   
   const [bookMessage, setBookMessage] = useState<string>("(no book(s) loaded)");
 
@@ -54,6 +67,13 @@ function App() {
 
   const [iconMode, setIconMode] = useState<string>("bi bi-eye  me-2");
 
+  const [content, setContent] = useState<'bookdetails' | 'dict'>('bookdetails');
+  
+  const matchingWords = newEng.trim().length > 0
+    ? words.filter(w =>
+        w.eng.toLowerCase().startsWith(newEng.trim().toLowerCase())
+      )
+    : [];
 
 
   async function check(name: CheckName) {
@@ -163,6 +183,11 @@ function App() {
   }
 
   async function onDelete() {
+    if( ! await isAuthorizedUser() ) {
+      alert("Insufficient permissions");
+      return;
+    }
+
     if( mode != "delete") return;
 
     try {
@@ -194,6 +219,11 @@ function App() {
 
 
   async function onSave() {
+    if( ! await isAuthorizedUser() ) {
+      alert("Insufficient permissions");
+      return;
+    }
+
     if (mode === "edit") {
       console.log('Edit will send:', draft );
       console.log('Edit will send File:', selectedFile );
@@ -345,12 +375,166 @@ function App() {
     return sliderWindow;
   }
 
+  async function onPreview() {
+    window.open("/preview/index.html", "_blank");
+  }
+
+  async function onUpdateWord(id: string, cro: string, eng: string){
+
+    if( ! await isAuthorizedUser() ) {
+      alert("Insufficient permissions");
+      return;
+    }
+
+     const response = await fetch(`/api/dict/update/${id}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ cro, eng })
+      });
+
+      if (!response.ok) {
+        throw new Error(await response.text() || "Could not update word.");
+      }
+
+      setEditingId(null);
+
+      const words: EngCroWord[] = await getWords();
+      setWords(words);   
+  }
+
+    async function onDeleteWord(id: string){
+
+    if( ! await isAuthorizedUser() ) {
+      alert("Insufficient permissions");
+      return;
+    }
+
+     const response = await fetch(`/api/dict/delete/${id}`, {
+        method: "POST"
+      });
+
+      if (!response.ok) {
+        throw new Error(await response.text() || "Could not delete word.");
+      }
+
+      const words: EngCroWord[] = await getWords();
+      setWords(words);   
+  }
+
+  async function getWords() {
+    const response: Response = await fetch('/api/dict/ec');
+    const body: string = await response.text();
+    const jsonWords = JSON.parse(body);
+    const words: EngCroWord[] = [];
+    const wordCount: Map<string, number> = new Map();
+    const compareByPrefix = 4;
+    for( let word of jsonWords.words ) {
+      const prefix = word.eng.slice(0,compareByPrefix);
+      const n = wordCount.get(prefix) ?? 0;
+      wordCount.set(prefix, n+1);
+      words.push({cro: word.cro, eng: word.eng, id: word.id, count: 0});
+    };
+    for( let word of words ) {
+      const prefix = word.eng.slice(0,compareByPrefix);
+      word.count= wordCount.get(prefix) ?? 0;
+    };
+    return words;
+  }
+
+  async function onDictionary() {
+    setContent('dict');
+
+    const words: EngCroWord[] = await getWords();
+    setWords(words);   
+  }
+
+
+  async function onBooks() {
+    setContent('bookdetails');
+
+    await onLoadBooks();  
+  }
+
+
+  async function isAuthorizedUser(): Promise<boolean>{
+    const response: Response = await fetch('/api/booksing/auth');
+    const body: string = await response.text();
+    const jsonAuth = JSON.parse(body);
+    if( jsonAuth.count != 1 )
+      return false;
+    const key = jsonAuth.auth[0].key;
+    const value = jsonAuth.auth[0].value;
+    console.log('key,value=', key, value, jsonAuth);
+
+    return localStorage.getItem(key) == value;
+  }
+
+  async function onAddWord() {
+    if( ! await isAuthorizedUser() ) {
+      alert("Insufficient permissions");
+      return;
+    }
+
+    const response = await fetch("/api/dict/add", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        eng: newEng.trim(),
+        cro: newCro.trim()
+      })
+    });
+
+    if (!response.ok) {
+      alert("Could not add word.");
+      return;
+    }
+
+    setNewEng("");
+    setNewCro("");
+
+    const updatedWords = await getWords();
+    setWords(updatedWords);
+  }
+
+
   return (
     <main>
       <section className="check">
 
 
         <h2>{mainHeader}</h2>
+        {<button
+          disabled={loading !== null}
+          onClick={() => void onBooks()}
+          type="button"
+          className="btn btn-outline-primary ms-2"
+        >
+          {"Books"}
+        </button>}
+
+         {<button
+          disabled={loading !== null}
+          onClick={() => void onDictionary()}
+          type="button"
+          className="btn btn-outline-primary ms-2"
+        >
+          {"Dictionary"}
+        </button>}
+
+        {false && books.length > 0 && <button
+          disabled={loading !== null}
+          onClick={() => void onPreview()}
+          type="button"
+          className="btn btn-outline-primary ms-2"
+        >
+          {"Preview"}
+        </button>}
+
+
         <hr />
 
     <div className="d-flex align-items-center justify-content-between gap-3 mb-2">
@@ -360,16 +544,22 @@ function App() {
           : "(no books loaded)"}
       </p>
 
-      <button
+              <button
         disabled={loading !== null}
         onClick={() => void onLoadBooks()}
         type="button"
         className="btn btn-outline-primary ms-2"
       >
-        {"Load books"}
+        {"Load"}
       </button>
 
+       
+
+
       <div className="input-group" style={{ maxWidth: "250px" }}>
+      
+
+
         <span className="input-group-text">
           <i className="bi bi-search"></i>
         </span>
@@ -422,7 +612,7 @@ function App() {
 
       </section>
 
-      <section className="check">
+      {content=='bookdetails' && <section className="check">
 
          <div className="d-flex align-items-center">
         {/* Left-side buttons */}
@@ -587,7 +777,147 @@ function App() {
           </div>
         )}
 
-      </section>
+      </section>}
+
+      {content=='dict' && <section className="check">
+        <h5>
+          Dictionary ({words.length} words)
+        </h5>
+
+<div className="mb-3">
+
+  { (
+    <div className="card p-3">
+      <div className="mb-2">
+        <label className="form-label">English</label>
+        <input
+          className="form-control"
+          value={newEng}
+          onChange={e => setNewEng(e.target.value)}
+          placeholder="Type English word..."
+          autoFocus
+        />
+      </div>
+
+      {matchingWords.length > 0 && (
+        <div className="list-group mb-3">
+          {matchingWords.map(w => (
+            <div key={w.id} className="list-group-item">
+              <strong>{w.eng}</strong> — {w.cro}
+            </div>
+          ))}
+        </div>
+      )}
+
+      <div className="mb-2">
+        <label className="form-label">Croatian</label>
+        <input
+          className="form-control"
+          value={newCro}
+          onChange={e => setNewCro(e.target.value)}
+          placeholder="Croatian translation..."
+        />
+      </div>
+
+      <button
+        className="btn btn-success"
+        disabled={!newEng.trim() || !newCro.trim()}
+        onClick={onAddWord}
+      >
+        <i className="bi bi-plus-lg me-2"></i>
+        Add word
+      </button>
+    </div>
+  )}
+</div>
+
+         <table className="table table-striped table-hover">
+          <thead>
+            <tr>
+              <th>Nr</th>
+              <th>English</th>
+              <th>Croatian</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {words.map((item, index) => (
+              <tr
+                key={item.id}
+                className={item.count > 1 ? "table-warning" : ""}
+              >
+                <td>{index + 1}</td>
+
+                <td>
+                  {editingId === item.id ? (
+                    <input
+                      className="form-control form-control-sm"
+                      value={editEng}
+                      onChange={e => setEditEng(e.target.value)}
+                    />
+                  ) : item.eng}
+                </td>
+
+                <td>
+                  {editingId === item.id ? (
+                    <input
+                      className="form-control form-control-sm"
+                      value={editCro}
+                      onChange={e => setEditCro(e.target.value)}
+                    />
+                  ) : item.cro}
+                </td>
+
+                <td>
+                  {editingId === item.id ? (
+                    <>
+                      <button
+                        className="btn btn-sm btn-success me-2"
+                        onClick={() => onUpdateWord(item.id, editCro, editEng)}
+                        title="Save"
+                      >
+                        <i className="bi bi-check-lg"></i>
+                      </button>
+
+                      <button
+                        className="btn btn-sm btn-secondary"
+                        onClick={() => setEditingId(null)}
+                        title="Cancel"
+                      >
+                        <i className="bi bi-x-lg"></i>
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        className="btn btn-sm btn-primary me-2"
+                        onClick={async() => {                          
+                          setEditingId(item.id);
+                          setEditEng(item.eng);
+                          setEditCro(item.cro);
+                        }}
+                        title="Edit"
+                      >
+                        <i className="bi bi-pencil-square"></i>
+                      </button>
+
+                      <button
+                        className="btn btn-sm btn-danger"
+                        onClick={() => onDeleteWord(item.id)}
+                        title="Delete"
+                      >
+                        <i className="bi bi-trash"></i>
+                      </button>
+                    </>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+
+        </table>
+
+      </section>}
 
     </main>
   );

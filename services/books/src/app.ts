@@ -237,3 +237,137 @@ async function saveImageFile(image_file: string, file: Express.Multer.File): Pro
     // Save uploaded image
     await fs.writeFile(imagePath, file.buffer);
 }
+
+app.get("/api/dict/ec", async (_request, response) => {
+  try {
+    const result = await pool.query(`
+      SELECT id, eng, cro
+      FROM engcro
+      ORDER BY eng
+    `);
+
+    response.json({
+      status: "ok",
+      count: result.rowCount,
+      words: result.rows
+    });
+
+  } catch (error) {
+    console.error("Failed to fetch words:", error);
+
+    response.status(500).json({
+      status: "error",
+      message: "Failed to retrieve words"
+    });
+  }
+});
+
+app.post("/api/dict/update/:id", async (request, response) => {
+  const { id } = request.params;
+  const { eng, cro  } = request.body;
+
+  try {
+    if (!id) {
+      return response.status(400).json({
+        status: "error",
+        message: "Word ID is missing",
+      });
+    }
+
+    await pool.query(
+      `UPDATE engcro
+       SET eng=$2, cro=$3 
+       WHERE id = $1`,
+      [id, eng, cro]
+    );
+
+    response.status(200).json({
+      status: "ok"
+    });
+  } 
+  catch (error) {
+    console.error("Failed to update word:", error);
+    response.status(500).json({
+      status: "error",
+      message: "Failed to update word"
+    });
+  }
+});
+
+app.post("/api/dict/delete/:id", async (request, response) => {
+  const { id } = request.params;
+  try {
+    if (!id) {
+      return response.status(400).json({
+        status: "error",
+        message: "Word ID is missing",
+      });
+    }
+
+    await pool.query(
+      `DELETE FROM engcro 
+       WHERE id = $1`,
+      [id]
+    );
+
+    response.status(200).json({
+      status: "ok"
+    });
+  } 
+  catch (error) {
+    console.error("Failed to delete word:", error);
+    response.status(500).json({
+      status: "error",
+      message: "Failed to delete word"
+    });
+  }
+});
+
+
+app.post("/api/dict/add", async (req, res) => {
+  try {
+    const { eng, cro } = req.body;
+    const id = randomUUID();
+
+    const result = await pool.query(
+      `INSERT INTO engcro ( eng, cro, id)
+       VALUES ($1, $2, $3)
+       RETURNING id`,
+      [eng, cro, id]
+    );
+
+    res.json({
+      status: "ok",
+      id: result.rows[0].id
+    });
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).send("Could not add word.");
+  }
+});
+
+
+app.get("/api/booksing/auth", async (_request, response) => {
+  try {
+    const result = await pool.query(`
+      SELECT key, value
+      FROM settings
+      WHERE key = 'booksing'
+    `);
+
+    response.json({
+      status: "ok",
+      count: result.rowCount,
+      auth: result.rows
+    });
+
+  } catch (error) {
+    console.error("Auth failed:", error);
+
+    response.status(500).json({
+      status: "error",
+      message: "Auth Failed"
+    });
+  }
+});
