@@ -9,6 +9,7 @@
     "start": "NODE_ENV=production node dist/server.js"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
     "dotenv": "^16.4.7",
     "express": "^5.1.0",
     "multer": "^2.5.0",

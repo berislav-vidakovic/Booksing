@@ -4,10 +4,14 @@ import path from "path";
 import fs from "fs/promises";
 import multer from "multer";
 import { randomUUID } from "crypto";
+import bcrypt from 'bcryptjs';
+import { Auth } from './auth.js';
+import { AuthMiddleware } from './authMiddleware.js';
 
 export const app = express();
 
-
+export const authService: Auth = new Auth();
+const authMiddleware: AuthMiddleware = new AuthMiddleware();
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -59,8 +63,6 @@ app.get("/api/getbooks", async (_request, response) => {
   }
 });
 
-
-
 app.get("/api/books/:id/image", async (request, response) => {
   try {
     // Get the filename belonging to this book
@@ -97,11 +99,44 @@ app.get("/api/books/:id/image", async (request, response) => {
   }
 });
 
-
-app.post("/api/books/add", upload.single("image"), async (request, response) => {
+// Auth-related endpoints -----------------------------------------------------
+app.post("/api/books/login", async (request, response) => {
+  const { username, password  } = request.body;
+  if( ! await authService.validateCredentials(username,password)){
     return response.status(401).json({
       status: "error",
-      message: "Unauthorized"
+      message: "Invalid username and/or password"
+    });
+  }
+
+  const accessToken = authService.generateAccessToken();
+  const newRefreshToken = authService.generateAndSaveRefreshToken();
+  // Set cookies with tokens
+  response.status(200).json({status: "Login successful. New Tokens generated"});
+});
+
+app.post("/api/books/refreshcheck", async (request, response) => {
+  const refreshToken =''; // Extract refresh token cookie 
+  if( ! await authService.validateRefreshToken(refreshToken))
+    return response.status(401).json({
+      status: "error",
+      message: "Unauthorized (Invalid refresh token)"
+    });
+
+  const accessToken = authService.generateAccessToken();
+  const newRefreshToken = authService.generateAndSaveRefreshToken(refreshToken);
+  // Set cookies with tokens
+  response.status(200).json({status: "Refresh check successful. New Tokens generated"});
+});
+
+
+
+// Protected endpoints -----------------------------------------------------
+app.post("/api/books/add", upload.single("image"), async (request, response) => {
+  if( ! await authMiddleware.validateAccessToken(request))
+    return response.status(401).json({
+      status: "error",
+      message: "Unauthorized (Invalid access token)"
     });
 
   try {

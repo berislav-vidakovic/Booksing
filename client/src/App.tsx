@@ -459,6 +459,9 @@ function App() {
 
 
   async function isAuthorizedUser(): Promise<boolean>{
+    if (import.meta.env.DEV) 
+      return true;
+
     const response: Response = await fetch('/api/booksing/auth');
     const body: string = await response.text();
     const jsonAuth = JSON.parse(body);
