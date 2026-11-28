@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { formatResponse, getBooks, type book  } from "./books";
-import { sendRequest } from "./restService";
+import { LoginCredentials, sendRequest } from "./restService";
+import { LoginDialog } from "./LoginDialog";
 
 type CheckName = "health" | "database";
 
@@ -76,6 +77,16 @@ function App() {
       )
     : [];
 
+
+  const [showLoginDialog, setShowLoginDialog] = useState<boolean>(false);
+  const [credentials, setCredentials] = useState({
+    username: "Admin",
+    password: ""
+  });
+
+  // Store the Promise's resolve function so the dialog can call it.
+  const [resolveLogin, setResolveLogin] =
+    useState<((credentials: LoginCredentials | null) => void) | null>(null);
 
   async function check(name: CheckName) {
     setLoading(name);
@@ -436,7 +447,13 @@ function App() {
     await onLoadBooks();  
   }
 
-  
+  //This function opens the dialog and waits until the user clicks OK or Cancel.
+  function requestLogin(): Promise<LoginCredentials | null> {
+   return new Promise((resolve) => {
+      setResolveLogin(() => resolve);
+      setShowLoginDialog(true);
+    });
+  }  
 
   async function onAddWord() {
     const response = await sendRequest("/api/dict/add", {
@@ -447,8 +464,9 @@ function App() {
       body: JSON.stringify({
         eng: newEng.trim(),
         cro: newCro.trim()
-      })
-    });
+      })},
+      () => requestLogin()
+    );
 
     if (!response.ok) {
       alert("Could not add word.");
@@ -464,7 +482,21 @@ function App() {
 
 
   return (
+   
     <main>
+      {showLoginDialog && (
+      <LoginDialog
+        onOK={(credentials) => {
+          resolveLogin?.(credentials);
+          setShowLoginDialog(false);
+        }}
+        onCancel={() => {
+          resolveLogin?.(null);
+          setShowLoginDialog(false);
+        }}
+      />
+     )}
+
       <section className="check">
 
 
