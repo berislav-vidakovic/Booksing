@@ -133,12 +133,6 @@ app.post("/api/books/refreshcheck", async (request, response) => {
 
 // Protected endpoints -----------------------------------------------------
 app.post("/api/books/add", upload.single("image"), async (request, response) => {
-  if( ! await authMiddleware.validateAccessToken(request))
-    return response.status(401).json({
-      status: "error",
-      message: "Unauthorized (Invalid access token)"
-    });
-
   try {
     const { title, author, notes, image_file  } = request.body;
 
@@ -182,11 +176,6 @@ app.post("/api/books/add", upload.single("image"), async (request, response) => 
 
 
 app.post("/api/books/update/:id", upload.single("image"), async (request, response) => {
-    return response.status(401).json({
-      status: "error",
-      message: "Unauthorized"
-    });
-
   const { title, author, notes, image_file  } = request.body;
   const { id } = request.params;
   try {
@@ -227,10 +216,6 @@ app.post("/api/books/update/:id", upload.single("image"), async (request, respon
 });
 
 app.post("/api/books/delete/:id", async (request, response) => {
-    return response.status(401).json({
-      status: "error",
-      message: "Unauthorized"
-    });
   const { id } = request.params;
   try {
     if (!id) {
@@ -314,10 +299,6 @@ app.get("/api/dict/ec", async (_request, response) => {
 });
 
 app.post("/api/dict/update/:id", async (request, response) => {
-    return response.status(401).json({
-      status: "error",
-      message: "Unauthorized"
-    });
   const { id } = request.params;
   const { eng, cro  } = request.body;
 
@@ -350,10 +331,6 @@ app.post("/api/dict/update/:id", async (request, response) => {
 });
 
 app.post("/api/dict/delete/:id", async (request, response) => {
-    return response.status(401).json({
-      status: "error",
-      message: "Unauthorized"
-    });
   const { id } = request.params;
   try {
     if (!id) {
@@ -384,10 +361,6 @@ app.post("/api/dict/delete/:id", async (request, response) => {
 
 
 app.post("/api/dict/add", async (req, res) => {
-    return res.status(401).json({
-      status: "error",
-      message: "Unauthorized"
-    });
   try {
     const { eng, cro } = req.body;
     const id = randomUUID();
@@ -409,7 +382,6 @@ app.post("/api/dict/add", async (req, res) => {
     res.status(500).send("Could not add word.");
   }
 });
-
 
 
 app.get("/api/booksing/auth", async (_request, response) => {

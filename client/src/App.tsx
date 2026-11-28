@@ -183,11 +183,6 @@ function App() {
   }
 
   async function onDelete() {
-    if( ! await isAuthorizedUser() ) {
-      alert("Insufficient permissions");
-      return;
-    }
-
     if( mode != "delete") return;
 
     try {
@@ -219,11 +214,6 @@ function App() {
 
 
   async function onSave() {
-    if( ! await isAuthorizedUser() ) {
-      alert("Insufficient permissions");
-      return;
-    }
-
     if (mode === "edit") {
       console.log('Edit will send:', draft );
       console.log('Edit will send File:', selectedFile );
@@ -380,12 +370,6 @@ function App() {
   }
 
   async function onUpdateWord(id: string, cro: string, eng: string){
-
-    if( ! await isAuthorizedUser() ) {
-      alert("Insufficient permissions");
-      return;
-    }
-
      const response = await fetch(`/api/dict/update/${id}`, {
         method: "POST",
         headers: {
@@ -405,12 +389,6 @@ function App() {
   }
 
     async function onDeleteWord(id: string){
-
-    if( ! await isAuthorizedUser() ) {
-      alert("Insufficient permissions");
-      return;
-    }
-
      const response = await fetch(`/api/dict/delete/${id}`, {
         method: "POST"
       });
@@ -458,30 +436,7 @@ function App() {
   }
 
 
-  async function isAuthorizedUser(): Promise<boolean>{
-    if (import.meta.env.DEV) 
-      return true;
-
-    const response: Response = await fetch('/api/booksing/auth');
-    const body: string = await response.text();
-    const jsonAuth = JSON.parse(body);
-    
-    const a1 = jsonAuth.authorized === true;
-    let res = jsonAuth.value.slice(3);
-    res = res.split('auth');
-    const key = res[1];
-    const val = res[0];
-    console.log('key,val', key, val);
-    const a2 = localStorage.getItem(key) == val;
-    
-    return a1 && a2;    
-  }
-
   async function onAddWord() {
-    if( ! await isAuthorizedUser() ) {
-      alert("Insufficient permissions");
-      return;
-    }
 
     const response = await fetch("/api/dict/add", {
       method: "POST",
