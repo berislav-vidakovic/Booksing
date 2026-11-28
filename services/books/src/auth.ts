@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import { pool } from "./db.js";
 import jwt from "jsonwebtoken";
 import { Response } from "express";
-import { access } from "fs";
+import { UUID } from "crypto";
 
 const accessTokenExpireMins = 15;
 const refreshTokenExpireDays = 7;
@@ -11,15 +11,14 @@ export const ACC_TOKEN_COOKIE = "accessToken";
 export const REF_TOKEN_COOKIE = "refreshToken";
 
 export class Auth {
-  async validateCredentials(username:string, password: string): Promise<boolean>{
-    const res = await pool.query(`SELECT password FROM users
+  async validateCredentials(username:string, password: string): Promise<UUID | null>{
+    const res = await pool.query(`SELECT id, password FROM users
                                   WHERE username=$1`, [username]);
-    let isValid = res.rows.length == 1;
-    console.log('Backend validation', username, password, isValid);
-    if( isValid)
-      isValid &&= await bcrypt.compare( password, res.rows[0].password );
+    if( res.rows.length != 1 ||
+      ! await bcrypt.compare( password, res.rows[0].password ) )
+        return null;
 
-    return isValid;
+    return res.rows[0].id;
   }
 
   async validateRefreshToken(refToken: string): Promise<boolean>{
@@ -39,19 +38,18 @@ export class Auth {
     return accessToken; 
   }
 
-  generateAndSaveRefreshToken(username: string, refToken: string = ''): string{
+  generateAndSaveRefreshToken(username: string): string{
     const secret = process.env.JWT_REFRESH_SECRET;
     if (!secret) {
       throw new Error("JWT_REFRESH_SECRET is not defined");
     }
- 
     const refreshToken = jwt.sign(
       { username },
       secret,
       { expiresIn: `${refreshTokenExpireDays}d` }
     );
-
     // TODO: save refresh token to DB
+    
     return refreshToken;
   }
 

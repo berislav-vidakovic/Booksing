@@ -3,7 +3,7 @@ import { pool } from "./db.js";
 import path from "path";
 import fs from "fs/promises";
 import multer from "multer";
-import { randomUUID } from "crypto";
+import { randomUUID, UUID } from "crypto";
 import bcrypt from 'bcryptjs';
 import { Auth, ACC_TOKEN_COOKIE, REF_TOKEN_COOKIE } from './auth.js';
 import { AuthMiddleware } from './authMiddleware.js';
@@ -367,10 +367,9 @@ app.post("/api/auth/refreshcheck", async (request, response) => {
 app.post("/api/login", async (req, res) => {
   try {
     const { username, password } = req.body;
-    const valid = await authService.validateCredentials(username, password);
-    if(!valid ){
+    const userId = await authService.validateCredentials(username, password);
+    if( !userId )
       return res.status(401).send("Invalid credentials");
-    }
     else{
       // Generate access token and refresh token
       const accessToken = authService.generateAccessToken(username);
