@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { formatResponse, getBooks, type book  } from "./books";
+import { sendRequest } from "./restService";
 
 type CheckName = "health" | "database";
 
@@ -435,10 +436,10 @@ function App() {
     await onLoadBooks();  
   }
 
+  
 
   async function onAddWord() {
-
-    const response = await fetch("/api/dict/add", {
+    const response = await sendRequest("/api/dict/add", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
