@@ -5,7 +5,7 @@ import fs from "fs/promises";
 import multer from "multer";
 import { randomUUID } from "crypto";
 import bcrypt from 'bcryptjs';
-import { Auth } from './auth.js';
+import { Auth, ACC_TOKEN_COOKIE, REF_TOKEN_COOKIE } from './auth.js';
 import { AuthMiddleware } from './authMiddleware.js';
 
 export const app = express();
@@ -99,35 +99,6 @@ app.get("/api/books/:id/image", async (request, response) => {
   }
 });
 
-// Auth-related endpoints -----------------------------------------------------
-app.post("/api/books/login", async (request, response) => {
-  const { username, password  } = request.body;
-  if( ! await authService.validateCredentials(username,password)){
-    return response.status(401).json({
-      status: "error",
-      message: "Invalid username and/or password"
-    });
-  }
-
-  const accessToken = authService.generateAccessToken();
-  const newRefreshToken = authService.generateAndSaveRefreshToken();
-  // Set cookies with tokens
-  response.status(200).json({status: "Login successful. New Tokens generated"});
-});
-
-app.post("/api/books/refreshcheck", async (request, response) => {
-  const refreshToken =''; // Extract refresh token cookie 
-  if( ! await authService.validateRefreshToken(refreshToken))
-    return response.status(401).json({
-      status: "error",
-      message: "Unauthorized (Invalid refresh token)"
-    });
-
-  const accessToken = authService.generateAccessToken();
-  const newRefreshToken = authService.generateAndSaveRefreshToken(refreshToken);
-  // Set cookies with tokens
-  response.status(200).json({status: "Refresh check successful. New Tokens generated"});
-});
 
 
 
@@ -384,39 +355,31 @@ app.post("/api/dict/add", async (req, res) => {
 });
 
 
-app.get("/api/booksing/auth", async (_request, response) => {
-  try {
-    const result = await pool.query(`
-      SELECT key, value
-      FROM settings
-      WHERE key = 'booksing'
-    `);
-    
-    const isAuthOK = result.rows[0].value == process.env.BOOKSING_AUTH;
-    response.json({
-      authorized: isAuthOK,
-      value: 'app'+result.rows[0].value+'auth'+result.rows[0].key
-    });
 
-  } catch (error) {
-    console.error("Auth failed:", error);
+// Auth-related endpoints -----------------------------------------------------
 
-    response.status(500).json({
-      status: "error",
-      message: "Auth Failed"
-    });
-  }
+app.post("/api/auth/refreshcheck", async (request, response) => {
+  // Set cookies with tokens
+  response.status(200).json({status: "Refresh check successful. New Tokens generated"});
 });
+
 
 app.post("/api/login", async (req, res) => {
   try {
     const { username, password } = req.body;
     const valid = await authService.validateCredentials(username, password);
     if(!valid ){
-      res.status(401).send("Invalid credentials");
+      return res.status(401).send("Invalid credentials");
     }
     else{
-      res.status(200).send("Login successful");
+      // Generate access token and refresh token
+      const accessToken = authService.generateAccessToken(username);
+      const refreshToken = authService.generateAndSaveRefreshToken(username);
+      // Set access token cookie
+      authService.setCookie( res, ACC_TOKEN_COOKIE, accessToken );
+      authService.setCookie( res, REF_TOKEN_COOKIE, refreshToken );    
+
+      return res.status(200).send("Login successful");
     }
 
   } catch (error) {
