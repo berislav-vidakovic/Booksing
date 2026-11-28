@@ -38,18 +38,28 @@ export class Auth {
     return accessToken; 
   }
 
-  generateAndSaveRefreshToken(username: string): string{
+  async generateAndSaveRefreshToken(userId: UUID): Promise<string>{
     const secret = process.env.JWT_REFRESH_SECRET;
     if (!secret) {
       throw new Error("JWT_REFRESH_SECRET is not defined");
     }
     const refreshToken = jwt.sign(
-      { username },
+      { userId },
       secret,
       { expiresIn: `${refreshTokenExpireDays}d` }
     );
-    // TODO: save refresh token to DB
-    
+
+    // save refresh token to DB
+    const expireDate = new Date(
+      Date.now() + refreshTokenExpireDays * 24 * 60 * 60 * 1000
+    );
+
+    await pool.query(
+      `INSERT INTO sessions ("userId", refresh_token, expire_date)
+      VALUES ($1, $2, $3)`,
+      [userId, refreshToken, expireDate]
+    );
+
     return refreshToken;
   }
 
