@@ -9,10 +9,22 @@ export async function sendRequest( endpoint: string,
   ): Promise<Response>{
 
     const response = await fetch(endpoint, options );
-    if (response.status === 401) { // Access token invalid
+    //if (response.status === 401) { // Access token invalid
       const credentials = await onLoginRequired?.();
-      console.log('Createntials entered: ', credentials);
-    }
+      console.log('Credentials entered: ', credentials);
+      const resp = await fetch("/api/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            username: credentials?.username,
+            password: credentials?.password
+          })}
+        );
+      console.log('Login response:', await resp.text() )
+
+    //}
 
     return response;
   }

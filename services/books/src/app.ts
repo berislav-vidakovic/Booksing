@@ -407,3 +407,20 @@ app.get("/api/booksing/auth", async (_request, response) => {
     });
   }
 });
+
+app.post("/api/login", async (req, res) => {
+  try {
+    const { username, password } = req.body;
+    const valid = await authService.validateCredentials(username, password);
+    if(!valid ){
+      res.status(401).send("Invalid credentials");
+    }
+    else{
+      res.status(200).send("Login successful");
+    }
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).send("Could not login");
+  }
+});
