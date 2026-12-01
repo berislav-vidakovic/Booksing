@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { formatResponse, getBooks, type book  } from "./books";
 import { LoginCredentials, sendRequest } from "./restService";
 import { LoginDialog } from "./LoginDialog";
+import { Collapse } from "bootstrap";
 
 type CheckName = "health" | "database";
 
@@ -484,83 +485,117 @@ function App() {
     setWords(updatedWords);
   }
 
+  const closeMobileMenu = () => {
+    const menu = document.getElementById('mainNavigation');
+    if( !menu ) return;
+
+    const bsCollapse = Collapse.getOrCreateInstance(menu);
+
+    bsCollapse?.hide();
+  };
+
 
   return (
    
     <main>
 
-     <ul className="nav nav-tabs">
-      <li className="nav-item">
-        <button
-          type="button"
-          className={`nav-link ${content === 'bookdetails' ? 'active bg-dark text-white' : 'text-secondary'}`}
-          onClick={() => onBooks() }
-        >
-          <i className="bi bi-book me-2"></i>
-          Books
-        </button>
-      </li>
+      <nav className="navbar navbar-expand-lg p-0">
+        <div className="d-flex align-items-center gap-3 mb-2">
+  <button
+    className="navbar-toggler"
+    type="button"
+    data-bs-toggle="collapse"
+    data-bs-target="#mainNavigation"
+    aria-controls="mainNavigation"
+    aria-expanded="false"
+    aria-label="Toggle navigation"
+  >
+    <span className="navbar-toggler-icon"></span>
+  </button>
 
-      <li className="nav-item">
-        <button
-          type="button"
-          className={`nav-link ${content === 'dict' ? 'active bg-dark text-white' : 'text-secondary'}`}
-          onClick={() => onDictionary() }
-        >
-          <i className="bi bi-card-text me-2"></i>
-          Dictionary
-        </button>
-      </li>
+  <span className="fw-semibold d-lg-none">
+    {content === 'bookdetails' && 'Books'}
+    {content === 'dict' && 'Dictionary'}
+    {content === 'notes' && 'Notes'}
+    {content === 'gadgets' && 'Gadgets'}
+    {content === 'layout' && 'Layout'}
+    {content === 'settings' && 'Settings'}
+  </span>
+</div>
 
-      
-      <li className="nav-item">
-        <button
-          type="button"
-          className={`nav-link ${content === 'notes' ? 'active bg-dark text-white' : 'text-secondary'}`}
-          onClick={() => setContent('notes') }
+        <div className="collapse navbar-collapse" id="mainNavigation">
+          <ul className="nav nav-tabs w-100 flex-column flex-lg-row">
+            <li className="nav-item">
+              <button
+                type="button"
+                className={`nav-link ${content === 'bookdetails' ? 'active bg-dark text-white' : 'text-secondary'}`}
+                onClick={() => { onBooks(); closeMobileMenu(); } }
+              >
+                <i className="bi bi-book me-2"></i>
+                Books
+              </button>
+            </li>
 
-        >
-          <i className="bi bi-journal-text me-2"></i>
-          Notes
-        </button>
-      </li>
-      <li className="nav-item">
-        <button
-          type="button"
-          className={`nav-link ${content === 'gadgets' ? 'active bg-dark text-white' : 'text-secondary'}`}
-          onClick={() => setContent('gadgets') }
-        >
-          <i className="bi bi-tools me-2"></i>
-          Gadgets
-        </button>
-      </li>
+            <li className="nav-item">
+              <button
+                type="button"
+                className={`nav-link ${content === 'dict' ? 'active bg-dark text-white' : 'text-secondary'}`}
+                onClick={() => { onDictionary(); closeMobileMenu(); }}
+              >
+                <i className="bi bi-card-text me-2"></i>
+                Dictionary
+              </button>
+            </li>
 
-       <li className="nav-item">
-        <button
-          type="button"
-          className={`nav-link ${content === 'layout' ? 'active bg-dark text-white' : 'text-secondary'}`}
-          onClick={() => setContent('layout') }
-        >
-          <i className="bi bi-grid-3x3-gap me-2"></i>
+            <li className="nav-item">
+              <button
+                type="button"
+                className={`nav-link ${content === 'notes' ? 'active bg-dark text-white' : 'text-secondary'}`}
+                onClick={() => { setContent('notes'); closeMobileMenu(); } }
+              >
+                <i className="bi bi-journal-text me-2"></i>
+                Notes
+              </button>
+            </li>
 
-          Layout
-        </button>
-      </li>
+            <li className="nav-item">
+              <button
+                type="button"
+                className={`nav-link ${content === 'gadgets' ? 'active bg-dark text-white' : 'text-secondary'}`}
+                onClick={() => { setContent('gadgets'); closeMobileMenu(); } }
+              >
+                <i className="bi bi-tools me-2"></i>
+                Gadgets
+              </button>
+            </li>
 
-       <li className="nav-item">
-        <button
-          type="button"
-          className={`nav-link ${content === 'settings' ? 'active bg-dark text-white' : 'text-secondary'}`}
-          onClick={() => setContent('settings') }
+            <li className="nav-item">
+              <button
+                type="button"
+                className={`nav-link ${content === 'layout' ? 'active bg-dark text-white' : 'text-secondary'}`}
+                onClick={() => { setContent('layout'); closeMobileMenu(); } }
+              >
+                <i className="bi bi-grid-3x3-gap me-2"></i>
+                Layout
+              </button>
+            </li>
 
-        >
-          <i className="bi bi-gear  me-2"></i>
+            <li className="nav-item">
+              <button
+                type="button"
+                className={`nav-link ${content === 'settings' ? 'active bg-dark text-white' : 'text-secondary'}`}
+                onClick={() => { setContent('settings'); closeMobileMenu(); } }
+              >
+                <i className="bi bi-gear me-2"></i>
+                Settings
+              </button>
+            </li>
 
-          Settings
-        </button>
-      </li>
-
-    </ul>
+          </ul>
+        </div>
+      </nav>
+  
+    
 
       {showLoginDialog && (
       <LoginDialog
