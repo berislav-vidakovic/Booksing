@@ -456,7 +456,7 @@ function App() {
   }  
 
   async function onAddWord() {
-    const response = await sendRequest("/api/dict/add", {
+    const response = await fetch("/api/dict/add", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -465,7 +465,7 @@ function App() {
         eng: newEng.trim(),
         cro: newCro.trim()
       })},
-      () => requestLogin()
+      //() => requestLogin()
     );
 
     if (!response.ok) {
