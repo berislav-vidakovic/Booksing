@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { formatResponse, getBooks, type book  } from "./books";
 import { LoginCredentials, sendRequest } from "./restService";
 import { LoginDialog } from "./LoginDialog";
@@ -69,7 +69,8 @@ function App() {
 
   const [iconMode, setIconMode] = useState<string>("bi bi-eye  me-2");
 
-  const [content, setContent] = useState<'bookdetails' | 'dict'>('bookdetails');
+  const [content, setContent] = useState<'bookdetails' | 
+  'dict' | 'notes' | 'gadgets' | 'layout' | 'settings'>('bookdetails');
   
   const matchingWords = newEng.trim().length > 0
     ? words.filter(w =>
@@ -87,6 +88,9 @@ function App() {
   // Store the Promise's resolve function so the dialog can call it.
   const [resolveLogin, setResolveLogin] =
     useState<((credentials: LoginCredentials | null) => void) | null>(null);
+
+  
+  useEffect(() => { onBooks(); }, []); // execute initially whne component mounts
 
   async function check(name: CheckName) {
     setLoading(name);
@@ -484,6 +488,80 @@ function App() {
   return (
    
     <main>
+
+     <ul className="nav nav-tabs">
+      <li className="nav-item">
+        <button
+          type="button"
+          className={`nav-link ${content === 'bookdetails' ? 'active bg-dark text-white' : 'text-secondary'}`}
+          onClick={() => onBooks() }
+        >
+          <i className="bi bi-book me-2"></i>
+          Books
+        </button>
+      </li>
+
+      <li className="nav-item">
+        <button
+          type="button"
+          className={`nav-link ${content === 'dict' ? 'active bg-dark text-white' : 'text-secondary'}`}
+          onClick={() => onDictionary() }
+        >
+          <i className="bi bi-card-text me-2"></i>
+          Dictionary
+        </button>
+      </li>
+
+      
+      <li className="nav-item">
+        <button
+          type="button"
+          className={`nav-link ${content === 'notes' ? 'active bg-dark text-white' : 'text-secondary'}`}
+          onClick={() => setContent('notes') }
+
+        >
+          <i className="bi bi-journal-text me-2"></i>
+          Notes
+        </button>
+      </li>
+      <li className="nav-item">
+        <button
+          type="button"
+          className={`nav-link ${content === 'gadgets' ? 'active bg-dark text-white' : 'text-secondary'}`}
+          onClick={() => setContent('gadgets') }
+        >
+          <i className="bi bi-tools me-2"></i>
+          Gadgets
+        </button>
+      </li>
+
+       <li className="nav-item">
+        <button
+          type="button"
+          className={`nav-link ${content === 'layout' ? 'active bg-dark text-white' : 'text-secondary'}`}
+          onClick={() => setContent('layout') }
+        >
+          <i className="bi bi-grid-3x3-gap me-2"></i>
+
+          Layout
+        </button>
+      </li>
+
+       <li className="nav-item">
+        <button
+          type="button"
+          className={`nav-link ${content === 'settings' ? 'active bg-dark text-white' : 'text-secondary'}`}
+          onClick={() => setContent('settings') }
+
+        >
+          <i className="bi bi-gear  me-2"></i>
+
+          Settings
+        </button>
+      </li>
+
+    </ul>
+
       {showLoginDialog && (
       <LoginDialog
         onOK={(credentials) => {
@@ -501,23 +579,6 @@ function App() {
 
 
         <h2>{mainHeader}</h2>
-        {<button
-          disabled={loading !== null}
-          onClick={() => void onBooks()}
-          type="button"
-          className="btn btn-outline-primary ms-2"
-        >
-          {"Books"}
-        </button>}
-
-         {<button
-          disabled={loading !== null}
-          onClick={() => void onDictionary()}
-          type="button"
-          className="btn btn-outline-primary ms-2"
-        >
-          {"Dictionary"}
-        </button>}
 
         {false && books.length > 0 && <button
           disabled={loading !== null}
@@ -777,54 +838,52 @@ function App() {
         <h5>
           Dictionary ({words.length} words)
         </h5>
+        <div className="mb-3">
 
-<div className="mb-3">
+          { (
+            <div className="card p-3">
+              <div className="mb-2">
+                <label className="form-label">English</label>
+                <input
+                  className="form-control"
+                  value={newEng}
+                  onChange={e => setNewEng(e.target.value)}
+                  placeholder="Type English word..."
+                  autoFocus
+                />
+              </div>
 
-  { (
-    <div className="card p-3">
-      <div className="mb-2">
-        <label className="form-label">English</label>
-        <input
-          className="form-control"
-          value={newEng}
-          onChange={e => setNewEng(e.target.value)}
-          placeholder="Type English word..."
-          autoFocus
-        />
-      </div>
+              {matchingWords.length > 0 && (
+                <div className="list-group mb-3">
+                  {matchingWords.map(w => (
+                    <div key={w.id} className="list-group-item">
+                      <strong>{w.eng}</strong> — {w.cro}
+                    </div>
+                  ))}
+                </div>
+              )}
 
-      {matchingWords.length > 0 && (
-        <div className="list-group mb-3">
-          {matchingWords.map(w => (
-            <div key={w.id} className="list-group-item">
-              <strong>{w.eng}</strong> — {w.cro}
+              <div className="mb-2">
+                <label className="form-label">Croatian</label>
+                <input
+                  className="form-control"
+                  value={newCro}
+                  onChange={e => setNewCro(e.target.value)}
+                  placeholder="Croatian translation..."
+                />
+              </div>
+
+              <button
+                className="btn btn-success"
+                disabled={!newEng.trim() || !newCro.trim()}
+                onClick={onAddWord}
+              >
+                <i className="bi bi-plus-lg me-2"></i>
+                Add word
+              </button>
             </div>
-          ))}
+          )}
         </div>
-      )}
-
-      <div className="mb-2">
-        <label className="form-label">Croatian</label>
-        <input
-          className="form-control"
-          value={newCro}
-          onChange={e => setNewCro(e.target.value)}
-          placeholder="Croatian translation..."
-        />
-      </div>
-
-      <button
-        className="btn btn-success"
-        disabled={!newEng.trim() || !newCro.trim()}
-        onClick={onAddWord}
-      >
-        <i className="bi bi-plus-lg me-2"></i>
-        Add word
-      </button>
-    </div>
-  )}
-</div>
-
          <table className="table table-striped table-hover">
           <thead>
             <tr>
@@ -910,7 +969,6 @@ function App() {
           </tbody>
 
         </table>
-
       </section>}
 
     </main>
