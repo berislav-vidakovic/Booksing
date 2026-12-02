@@ -461,7 +461,7 @@ function App() {
   }  
 
   async function onAddWord() {
-    const response = await fetch("/api/dict/add", {
+    const response = await sendRequest("/api/dict/add", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -470,7 +470,7 @@ function App() {
         eng: newEng.trim(),
         cro: newCro.trim()
       })},
-      //() => requestLogin()
+      () => requestLogin()
     );
 
     if (!response.ok) {
@@ -494,6 +494,13 @@ function App() {
     bsCollapse?.hide();
   };
 
+  const toggleMobileMenu = () => {
+    const menu = document.getElementById('mainNavigation');
+    if (!menu) return;
+
+    Collapse.getOrCreateInstance(menu).toggle();
+  };
+
 
   return (
    
@@ -501,17 +508,15 @@ function App() {
 
       <nav className="navbar navbar-expand-lg p-0">
         <div className="d-flex align-items-center gap-3 mb-2">
-  <button
-    className="navbar-toggler"
-    type="button"
-    data-bs-toggle="collapse"
-    data-bs-target="#mainNavigation"
-    aria-controls="mainNavigation"
-    aria-expanded="false"
-    aria-label="Toggle navigation"
-  >
-    <span className="navbar-toggler-icon"></span>
-  </button>
+        <button
+          className="navbar-toggler"
+          type="button"
+          onClick={toggleMobileMenu}
+          aria-controls="mainNavigation"
+          aria-label="Toggle navigation"
+        >
+          <span className="navbar-toggler-icon"></span>
+        </button>
 
   <span className="fw-semibold d-lg-none">
     {content === 'bookdetails' && 'Books'}
