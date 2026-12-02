@@ -1,7 +1,7 @@
 import bcrypt from "bcryptjs";
 import { pool } from "./db.js";
 import jwt from "jsonwebtoken";
-import { Response } from "express";
+import { RequestHandler, Response } from "express";
 import { UUID } from "crypto";
 
 const accessTokenExpireMins = 15;
@@ -11,6 +11,39 @@ export const ACC_TOKEN_COOKIE = "accessToken";
 export const REF_TOKEN_COOKIE = "refreshToken";
 
 export class Auth {
+  authenticateAccessToken: RequestHandler = (req, res, next) => {
+    const token = req.cookies?.[ACC_TOKEN_COOKIE];
+
+    if (!token) {
+      console.log("Access token NOT received, checking...");
+
+      return res.status(401).json({
+        message: "Authentication required"
+      });
+    }
+
+    const secret = process.env.JWT_ACCESS_SECRET;
+
+    if (!secret) {
+      console.error("JWT_ACCESS_SECRET is not defined");
+      return res.status(500).json({
+        message: "Internal server error"
+      });
+    }
+
+    console.log("Access token received, checking...");
+
+    try {
+      jwt.verify(token, secret);
+      next();
+
+    } catch (error) {
+      return res.status(401).json({
+        message: "Invalid or expired access token"
+      });
+    }
+  };
+  
   async validateCredentials(username:string, password: string): Promise<UUID | null>{
     const res = await pool.query(`SELECT id, password FROM users
                                   WHERE username=$1`, [username]);

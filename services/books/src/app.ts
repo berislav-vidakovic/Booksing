@@ -7,6 +7,7 @@ import { randomUUID, UUID } from "crypto";
 import bcrypt from 'bcryptjs';
 import { Auth, ACC_TOKEN_COOKIE, REF_TOKEN_COOKIE } from './auth.js';
 import { AuthMiddleware } from './authMiddleware.js';
+import cookieParser from "cookie-parser";
 
 export const app = express();
 
@@ -21,6 +22,8 @@ const upload = multer({
 });
 
 app.use(express.json());
+
+app.use(cookieParser());
 
 app.get("/api/health", (_request, response) => {
   response.json({ status: "ok" });
@@ -331,27 +334,29 @@ app.post("/api/dict/delete/:id", async (request, response) => {
 });
 
 
-app.post("/api/dict/add", async (req, res) => {
-  try {
-    const { eng, cro } = req.body;
-    const id = randomUUID();
+app.post("/api/dict/add", 
+  authService.authenticateAccessToken,
+  async (req, res) => {
+    try {
+      const { eng, cro } = req.body;
+      const id = randomUUID();
 
-    const result = await pool.query(
-      `INSERT INTO engcro ( eng, cro, id)
-       VALUES ($1, $2, $3)
-       RETURNING id`,
-      [eng, cro, id]
-    );
+      const result = await pool.query(
+        `INSERT INTO engcro ( eng, cro, id)
+        VALUES ($1, $2, $3)
+        RETURNING id`,
+        [eng, cro, id]
+      );
 
-    res.json({
-      status: "ok",
-      id: result.rows[0].id
-    });
+      res.json({
+        status: "ok",
+        id: result.rows[0].id
+      });
 
-  } catch (error) {
-    console.error(error);
-    res.status(500).send("Could not add word.");
-  }
+    } catch (error) {
+      console.error(error);
+      res.status(500).send("Could not add word.");
+    }
 });
 
 

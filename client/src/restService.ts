@@ -34,13 +34,13 @@ export async function sendRequest( endpoint: string,
     onLoginRequired?: () => Promise<LoginCredentials | null>
   ): Promise<Response>{
 
-    let response = await fetch(endpoint, options );
+    let response = await fetch(endpoint, { ...options, credentials: "include" } );
     if ( response.status == 401 ) { // Unauthorized - Access token invalid 
-      response = await refreshCheck();
-      if ( response.status == 401 )  // Unauthorized - Refresh token invalid 
+      //response = await refreshCheck();
+      //if ( response.status == 401 )  // Unauthorized - Refresh token invalid 
         response = await loginWithPassword(onLoginRequired);      
-      else // repeat original request
-        response = await fetch(endpoint, options );
+      //else // repeat original request
+        //response = await fetch(endpoint, options );
     }
     return response;
   }
