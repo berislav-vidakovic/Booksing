@@ -456,15 +456,15 @@ function App() {
     setWords(words);   
   }
 
-  async function getGadgetImage(bookId: string, imgFile: string): Promise<string> {
+  async function getGadgetImage(gadgetId: string, imgFile: string): Promise<string> {
     // Development: use local dummy images
     if (import.meta.env.DEV) {
       return `/images/${imgFile}`;
     }
 
-    const response = await fetch(`/api/books/${bookId}/image`);
+    const response = await fetch(`/api/gadgets/${gadgetId}/image`);
     if (!response.ok) {
-      throw new Error(`Could not retrieve image for book ${bookId}`);
+      throw new Error(`Could not retrieve image for gadget ${gadgetId}`);
     }
     const imageBlob = await response.blob();
     return URL.createObjectURL(imageBlob);
