@@ -34,6 +34,13 @@ type EngCroWord = {
   cro: string;
   count: number;
 }
+
+ type Gadget = {
+    id: string;
+    title: string;
+    image_file: string;
+    content: string;
+  }
  
 function App() {
   const [databaseMessage, setDatabaseMessage] = useState(JSON.stringify({"message":"No DB connection checked yet."}));
@@ -41,6 +48,9 @@ function App() {
 
   const [books, setBooks] = useState<book[]>([]);
   const [filteredBooks, setFilteredBooks] = useState<book[]>(books);
+
+  const [gadgets, setGadgets] = useState<Gadget[]>([]);
+
 
   const [words, setWords] = useState<EngCroWord[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -445,6 +455,31 @@ function App() {
     setWords(words);   
   }
 
+ 
+
+  async function getGadgets(): Promise<Gadget[]> {
+    const response: Response = await fetch('/api/gadgets');
+    const body: string = await response.text();
+    const jsonGadgets = JSON.parse(body);
+    const gadgets: Gadget[] = [];
+    for( let gadget of jsonGadgets.gadgets ) {
+      //gadgets.push({id: gadget.id, title: gadget.title, image_file: gadget.image_file, content: gadget.content});
+      gadgets.push(gadget);
+    };
+    return gadgets;
+  }
+
+  async function onGadgets() {
+    const gadgets = await getGadgets();
+    setGadgets(gadgets);
+
+    console.log('Gadgets loaded:', gadgets);
+    
+    setContent('gadgets'); 
+    closeMobileMenu(); 
+
+  }
+
 
   async function onBooks() {
     setContent('bookdetails');
@@ -567,7 +602,7 @@ function App() {
               <button
                 type="button"
                 className={`nav-link ${content === 'gadgets' ? 'active bg-dark text-white' : 'text-secondary'}`}
-                onClick={() => { setContent('gadgets'); closeMobileMenu(); } }
+                onClick={() => onGadgets()}
               >
                 <i className="bi bi-tools me-2"></i>
                 Gadgets
@@ -877,6 +912,143 @@ function App() {
       {content=='dict' && <section className="check">
         <h5>
           Dictionary ({words.length} words)
+        </h5>
+        <div className="mb-3">
+
+          { (
+            <div className="card p-3">
+              <div className="mb-2">
+                <label className="form-label">English</label>
+                <input
+                  className="form-control"
+                  value={newEng}
+                  onChange={e => setNewEng(e.target.value)}
+                  placeholder="Type English word..."
+                  autoFocus
+                />
+              </div>
+
+              {matchingWords.length > 0 && (
+                <div className="list-group mb-3">
+                  {matchingWords.map(w => (
+                    <div key={w.id} className="list-group-item">
+                      <strong>{w.eng}</strong> — {w.cro}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="mb-2">
+                <label className="form-label">Croatian</label>
+                <input
+                  className="form-control"
+                  value={newCro}
+                  onChange={e => setNewCro(e.target.value)}
+                  placeholder="Croatian translation..."
+                />
+              </div>
+
+              <button
+                className="btn btn-success"
+                disabled={!newEng.trim() || !newCro.trim()}
+                onClick={onAddWord}
+              >
+                <i className="bi bi-plus-lg me-2"></i>
+                Add word
+              </button>
+            </div>
+          )}
+        </div>
+         <table className="table table-striped table-hover">
+          <thead>
+            <tr>
+              <th>Nr</th>
+              <th>English</th>
+              <th>Croatian</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {words.map((item, index) => (
+              <tr
+                key={item.id}
+                className={item.count > 1 ? "table-warning" : ""}
+              >
+                <td>{index + 1}</td>
+
+                <td>
+                  {editingId === item.id ? (
+                    <input
+                      className="form-control form-control-sm"
+                      value={editEng}
+                      onChange={e => setEditEng(e.target.value)}
+                    />
+                  ) : item.eng}
+                </td>
+
+                <td>
+                  {editingId === item.id ? (
+                    <input
+                      className="form-control form-control-sm"
+                      value={editCro}
+                      onChange={e => setEditCro(e.target.value)}
+                    />
+                  ) : item.cro}
+                </td>
+
+                <td>
+                  {editingId === item.id ? (
+                    <>
+                      <button
+                        className="btn btn-sm btn-success me-2"
+                        onClick={() => onUpdateWord(item.id, editCro, editEng)}
+                        title="Save"
+                      >
+                        <i className="bi bi-check-lg"></i>
+                      </button>
+
+                      <button
+                        className="btn btn-sm btn-secondary"
+                        onClick={() => setEditingId(null)}
+                        title="Cancel"
+                      >
+                        <i className="bi bi-x-lg"></i>
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        className="btn btn-sm btn-primary me-2"
+                        onClick={async() => {                          
+                          setEditingId(item.id);
+                          setEditEng(item.eng);
+                          setEditCro(item.cro);
+                        }}
+                        title="Edit"
+                      >
+                        <i className="bi bi-pencil-square"></i>
+                      </button>
+
+                      <button
+                        className="btn btn-sm btn-danger"
+                        onClick={() => onDeleteWord(item.id)}
+                        title="Delete"
+                      >
+                        <i className="bi bi-trash"></i>
+                      </button>
+                    </>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+
+        </table>
+      </section>}
+
+       {content=='gadgets' && <section className="check">
+        <h5>
+          Gadgets ({words.length} words)
         </h5>
         <div className="mb-3">
 

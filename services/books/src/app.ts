@@ -359,6 +359,31 @@ app.post("/api/dict/add",
     }
 });
 
+// -------------------------------------------------------------------------------
+
+app.get("/api/gadgets", async (_request, response) => {
+  try {
+    const result = await pool.query(`
+      SELECT * FROM gadgets
+      ORDER BY title
+    `);
+
+    response.json({
+      status: "ok",
+      count: result.rowCount,
+      gadgets: result.rows
+    });
+
+  } catch (error) {
+    console.error("Failed to fetch gadgets:", error);
+
+    response.status(500).json({
+      status: "error",
+      message: "Failed to retrieve gadgets"
+    });
+  }
+});
+
 // Auth-related endpoints -----------------------------------------------------
 
 app.post("/api/auth/refreshcheck", async (request, response) => {
