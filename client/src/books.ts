@@ -84,3 +84,6 @@ async function getBookImage(bookId: string, imgFile: string): Promise<string> {
   const imageBlob = await response.blob();
   return URL.createObjectURL(imageBlob);
 }
+
+
+

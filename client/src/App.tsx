@@ -40,6 +40,7 @@ type EngCroWord = {
     title: string;
     image_file: string;
     content: string;
+    image_url: string;
   }
  
 function App() {
@@ -455,7 +456,19 @@ function App() {
     setWords(words);   
   }
 
- 
+  async function getGadgetImage(bookId: string, imgFile: string): Promise<string> {
+    // Development: use local dummy images
+    if (import.meta.env.DEV) {
+      return `/images/${imgFile}`;
+    }
+
+    const response = await fetch(`/api/books/${bookId}/image`);
+    if (!response.ok) {
+      throw new Error(`Could not retrieve image for book ${bookId}`);
+    }
+    const imageBlob = await response.blob();
+    return URL.createObjectURL(imageBlob);
+  }
 
   async function getGadgets(): Promise<Gadget[]> {
     const response: Response = await fetch('/api/gadgets');
@@ -464,7 +477,8 @@ function App() {
     const gadgets: Gadget[] = [];
     for( let gadget of jsonGadgets.gadgets ) {
       //gadgets.push({id: gadget.id, title: gadget.title, image_file: gadget.image_file, content: gadget.content});
-      gadgets.push(gadget);
+      const url: string = await getGadgetImage(gadget.id, gadget.image_file);
+      gadgets.push({...gadget, image_url: url});
     };
     return gadgets;
   }
@@ -1046,142 +1060,40 @@ function App() {
         </table>
       </section>}
 
-       {content=='gadgets' && <section className="check">
-        <h5>
-          Gadgets ({words.length} words)
-        </h5>
-        <div className="mb-3">
+       {content === 'gadgets' && (
+          <section className="check">
+            <h5>
+              Gadgets ({gadgets.length} item(s))
+            </h5>
 
-          { (
-            <div className="card p-3">
-              <div className="mb-2">
-                <label className="form-label">English</label>
-                <input
-                  className="form-control"
-                  value={newEng}
-                  onChange={e => setNewEng(e.target.value)}
-                  placeholder="Type English word..."
-                  autoFocus
-                />
-              </div>
+            {gadgets.map((gadget, index) => (
+              <div className="card mb-3" 
+                key={gadget.id || index}
+                onDoubleClick={() => {
+                  alert(`Gadget "${gadget.title}" double-clicked!`);
+                }}
+              >
+                <div className="d-flex align-items-start">
+                  <img
+                    src={gadget.image_url}
+                    className="img-gadget"
+                    alt={gadget.title}
+                  />
 
-              {matchingWords.length > 0 && (
-                <div className="list-group mb-3">
-                  {matchingWords.map(w => (
-                    <div key={w.id} className="list-group-item">
-                      <strong>{w.eng}</strong> — {w.cro}
-                    </div>
-                  ))}
+                 <div className="card-body">
+                    <h4 className="card-title">
+                      {gadget.title}
+                    </h4>
+
+                    <p className="card-text">
+                      {gadget.content}
+                    </p>
+                  </div>
                 </div>
-              )}
-
-              <div className="mb-2">
-                <label className="form-label">Croatian</label>
-                <input
-                  className="form-control"
-                  value={newCro}
-                  onChange={e => setNewCro(e.target.value)}
-                  placeholder="Croatian translation..."
-                />
               </div>
-
-              <button
-                className="btn btn-success"
-                disabled={!newEng.trim() || !newCro.trim()}
-                onClick={onAddWord}
-              >
-                <i className="bi bi-plus-lg me-2"></i>
-                Add word
-              </button>
-            </div>
-          )}
-        </div>
-         <table className="table table-striped table-hover">
-          <thead>
-            <tr>
-              <th>Nr</th>
-              <th>English</th>
-              <th>Croatian</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            {words.map((item, index) => (
-              <tr
-                key={item.id}
-                className={item.count > 1 ? "table-warning" : ""}
-              >
-                <td>{index + 1}</td>
-
-                <td>
-                  {editingId === item.id ? (
-                    <input
-                      className="form-control form-control-sm"
-                      value={editEng}
-                      onChange={e => setEditEng(e.target.value)}
-                    />
-                  ) : item.eng}
-                </td>
-
-                <td>
-                  {editingId === item.id ? (
-                    <input
-                      className="form-control form-control-sm"
-                      value={editCro}
-                      onChange={e => setEditCro(e.target.value)}
-                    />
-                  ) : item.cro}
-                </td>
-
-                <td>
-                  {editingId === item.id ? (
-                    <>
-                      <button
-                        className="btn btn-sm btn-success me-2"
-                        onClick={() => onUpdateWord(item.id, editCro, editEng)}
-                        title="Save"
-                      >
-                        <i className="bi bi-check-lg"></i>
-                      </button>
-
-                      <button
-                        className="btn btn-sm btn-secondary"
-                        onClick={() => setEditingId(null)}
-                        title="Cancel"
-                      >
-                        <i className="bi bi-x-lg"></i>
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <button
-                        className="btn btn-sm btn-primary me-2"
-                        onClick={async() => {                          
-                          setEditingId(item.id);
-                          setEditEng(item.eng);
-                          setEditCro(item.cro);
-                        }}
-                        title="Edit"
-                      >
-                        <i className="bi bi-pencil-square"></i>
-                      </button>
-
-                      <button
-                        className="btn btn-sm btn-danger"
-                        onClick={() => onDeleteWord(item.id)}
-                        title="Delete"
-                      >
-                        <i className="bi bi-trash"></i>
-                      </button>
-                    </>
-                  )}
-                </td>
-              </tr>
             ))}
-          </tbody>
-
-        </table>
-      </section>}
+          </section>
+        )}   
 
     </main>
   );
