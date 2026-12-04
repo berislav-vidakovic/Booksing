@@ -384,6 +384,42 @@ app.get("/api/gadgets", async (_request, response) => {
   }
 });
 
+app.get("/api/gadgets/:id/image", async (request, response) => {
+  try {
+    // Get the filename belonging to this gadget
+    const gadgetResult = await pool.query(
+      "SELECT image_file FROM gadgets WHERE id = $1",
+      [request.params.id]
+    );
+
+    if (gadgetResult.rows.length === 0) {
+      return response.sendStatus(404);
+    }
+
+    // Get the image directory from settings
+    const imgRoot = await pool.query(
+      "SELECT value FROM settings WHERE key = 'bookImageRoot'"
+    );
+
+    if (imgRoot.rows.length === 0) {
+      return response.sendStatus(500);
+    }
+
+    // Combine directory and filename
+    const imagePath = path.join(
+      imgRoot.rows[0].value,
+      gadgetResult.rows[0].image_path
+    );
+
+    // Send the actual image
+    response.sendFile(imagePath);
+
+  } catch (error) {
+    console.error(error);
+    response.sendStatus(500);
+  }
+});
+
 // Auth-related endpoints -----------------------------------------------------
 
 app.post("/api/auth/refreshcheck", async (request, response) => {
