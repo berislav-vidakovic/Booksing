@@ -392,6 +392,8 @@ app.get("/api/gadgets/:id/image", async (request, response) => {
       [request.params.id]
     );
 
+    console.log('gadgetResult.rows:', gadgetResult.rows);
+
     if (gadgetResult.rows.length === 0) {
       return response.sendStatus(404);
     }
@@ -408,7 +410,7 @@ app.get("/api/gadgets/:id/image", async (request, response) => {
     // Combine directory and filename
     const imagePath = path.join(
       imgRoot.rows[0].value,
-      gadgetResult.rows[0].image_path
+      gadgetResult.rows[0].image_file
     );
 
     // Send the actual image

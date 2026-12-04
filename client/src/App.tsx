@@ -457,6 +457,7 @@ function App() {
   }
 
   async function getGadgetImage(gadgetId: string, imgFile: string): Promise<string> {
+    console.log('getGadgetImage: gadgetId=', gadgetId, 'imgFile=', imgFile);
     // Development: use local dummy images
     if (import.meta.env.DEV) {
       return `/images/${imgFile}`;
