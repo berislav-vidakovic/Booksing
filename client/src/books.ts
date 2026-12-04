@@ -11,7 +11,6 @@ export type book = {
   imageFile: string;
 }
 
-
 export const endpoint: Record<ApiEndpoint, string> = {
   getBooks: "/api/getbooks",
   addBook: "/api/addbook",
@@ -32,7 +31,6 @@ export function formatResponse(body: string): string {
     return body || "The server returned an empty response.";
   }
 }
-
 
 export async function getBooks(): Promise<book[]> {
   const books: book[] = [];

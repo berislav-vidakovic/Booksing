@@ -51,6 +51,7 @@ function App() {
   const [filteredBooks, setFilteredBooks] = useState<book[]>(books);
 
   const [gadgets, setGadgets] = useState<Gadget[]>([]);
+  const [gadgetDraft, setGadgetDraft] = useState<Gadget | null>(null);
 
 
   const [words, setWords] = useState<EngCroWord[]>([]);
@@ -487,6 +488,7 @@ function App() {
   async function onGadgets() {
     const gadgets = await getGadgets();
     setGadgets(gadgets);
+    setGadgetDraft(null);
 
     console.log('Gadgets loaded:', gadgets);
     
@@ -1061,40 +1063,75 @@ function App() {
         </table>
       </section>}
 
-       {content === 'gadgets' && (
-          <section className="check">
-            <h5>
-              Gadgets ({gadgets.length} item(s))
-            </h5>
+      {content === 'gadgets' && gadgetDraft === null &&
+        (
+            <section className="check">
+              <h5>
+                Gadgets ({gadgets.length} item(s))
+              </h5>
 
-            {gadgets.map((gadget, index) => (
-              <div className="card mb-3" 
-                key={gadget.id || index}
-                onDoubleClick={() => {
-                  alert(`Gadget "${gadget.title}" double-clicked!`);
-                }}
-              >
-                <div className="d-flex align-items-start">
-                  <img
-                    src={gadget.image_url}
-                    className="img-gadget"
-                    alt={gadget.title}
-                  />
+              {gadgets.map((gadget, index) => (
+                <div className="card mb-3" 
+                  key={gadget.id || index}
+                  onDoubleClick={() => {
+                    //alert(`Gadget "${gadget.title}" double-clicked!`);
+                    setGadgetDraft(gadget);
+                  }}
+                >
+                  <div className="d-flex align-items-start">
+                    <img
+                      src={gadget.image_url}
+                      className="img-gadget"
+                      alt={gadget.title}
+                    />
 
-                 <div className="card-body">
-                    <h4 className="card-title">
-                      {gadget.title}
-                    </h4>
+                  <div className="card-body">
+                      <h4 className="card-title">
+                        {gadget.title}
+                      </h4>
 
-                    <p className="card-text">
-                      {gadget.content}
-                    </p>
+                      <p className="card-text">
+                        {gadget.content}
+                      </p>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </section>
+        )
+      }  
+
+      {content === 'gadgets' && gadgetDraft !== null &&
+        (
+          <section className="check">
+             <span>Edit Gadget</span>
+
+              {
+                <div className="card mb-3">
+                  <div className="d-flex align-items-start">
+                    <img
+                      src={gadgetDraft?.image_url}
+                      className="img-gadget"
+                      alt={gadgetDraft?.title}
+                    />
+
+                  <div className="card-body">
+                      <h4 className="card-title">
+                        {gadgetDraft?.title}
+                      </h4>
+
+                      <textarea className="form-control" rows={12} 
+                        value={gadgetDraft?.content} 
+                        onChange={(e) => setGadgetDraft({...gadgetDraft, content: e.target.value})} 
+                      />
+
+                    </div>
+                  </div>
+                </div>
+              }
           </section>
-        )}   
+        )
+      }
 
     </main>
   );
