@@ -36,11 +36,16 @@ export async function sendRequest( endpoint: string,
 
     let response = await fetch(endpoint, { ...options, credentials: "include" } );
     if ( response.status == 401 ) { // Unauthorized - Access token invalid 
-      //response = await refreshCheck();
-      //if ( response.status == 401 )  // Unauthorized - Refresh token invalid 
+      console.log('Access token invalid, checking refresh token...');
+      response = await refreshCheck();
+      if ( !response.ok ) {  // Unauthorized - Refresh token invalid 
+        console.log('Refresh token invalid, login with password...');
         response = await loginWithPassword(onLoginRequired);      
-      //else // repeat original request
-        //response = await fetch(endpoint, options );
+      }
+      else { // repeat original request
+        console.log('Refresh token valid, repeating original request...');
+        response = await fetch(endpoint, { ...options, credentials: "include" } );
+      }
     }
     return response;
   }

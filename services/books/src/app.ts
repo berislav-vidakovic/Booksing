@@ -5,7 +5,7 @@ import fs from "fs/promises";
 import multer from "multer";
 import { randomUUID, UUID } from "crypto";
 import bcrypt from 'bcryptjs';
-import { Auth, ACC_TOKEN_COOKIE, REF_TOKEN_COOKIE } from './auth.js';
+import { Auth, ACC_TOKEN_COOKIE, REF_TOKEN_COOKIE, Session } from './auth.js';
 import { AuthMiddleware } from './authMiddleware.js';
 import cookieParser from "cookie-parser";
 
@@ -359,15 +359,40 @@ app.post("/api/dict/add",
     }
 });
 
-
-
 // Auth-related endpoints -----------------------------------------------------
 
 app.post("/api/auth/refreshcheck", async (request, response) => {
-  // Set cookies with tokens
+  // Extract ref token from cookies
+  const refToken = request.cookies?.[REF_TOKEN_COOKIE];
+
+  if (!refToken) {
+    console.log("Refresh token NOT received, checking...");
+    return response.status(401).json({
+      message: "Authentication required"
+    });
+  }
+
+  // extract userId from refresh token and check DB entry
+  const session: Session | null = await authService.validateRefreshToken(refToken);
+  if (!session) {
+    console.log("Refresh token invalid or expired");
+    return response.status(401).json({
+      message: "Invalid or expired refresh token"
+    });
+  }
+
+  // Generate new access token and refresh token
+  const accessToken = authService.generateAccessToken(session.userId.toString());
+
+  // Session splits flows for INSERT vs UPDATE of refresh token in DB
+  const refreshToken = await authService.generateAndSaveRefreshToken(session);
+  
+  // Set access token cookie
+  authService.setCookie( response, ACC_TOKEN_COOKIE, accessToken );
+  authService.setCookie( response, REF_TOKEN_COOKIE, refreshToken );    
+
   response.status(200).json({status: "Refresh check successful. New Tokens generated"});
 });
-
 
 app.post("/api/login", async (req, res) => {
   try {
@@ -378,7 +403,7 @@ app.post("/api/login", async (req, res) => {
     else{
       // Generate access token and refresh token
       const accessToken = authService.generateAccessToken(username);
-      const refreshToken = await authService.generateAndSaveRefreshToken(userId);
+      const refreshToken = await authService.generateAndSaveRefreshToken({ userId, sessionId: null });
       // Set access token cookie
       authService.setCookie( res, ACC_TOKEN_COOKIE, accessToken );
       authService.setCookie( res, REF_TOKEN_COOKIE, refreshToken );    

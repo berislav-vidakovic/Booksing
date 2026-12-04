@@ -10,6 +10,11 @@ const refreshTokenExpireDays = 7;
 export const ACC_TOKEN_COOKIE = "accessToken";
 export const REF_TOKEN_COOKIE = "refreshToken";
 
+export interface Session {
+  userId: UUID;
+  sessionId: UUID | null;
+}
+
 export class Auth {
   authenticateAccessToken: RequestHandler = (req, res, next) => {
     const token = req.cookies?.[ACC_TOKEN_COOKIE];
@@ -35,6 +40,8 @@ export class Auth {
 
     try {
       jwt.verify(token, secret);
+      console.log("Access token valid");
+
       next();
 
     } catch (error) {
@@ -54,30 +61,66 @@ export class Auth {
     return res.rows[0].id;
   }
 
-  async validateRefreshToken(refToken: string): Promise<boolean>{
-    return true;
+  async validateRefreshToken(refToken: string): Promise<Session | null> {
+    const secret = process.env.JWT_REFRESH_SECRET;
+
+    if (!secret) {
+      throw new Error("JWT_REFRESH_SECRET is not defined");
+    }
+
+    try {
+      const decoded = jwt.verify(refToken, secret) as jwt.JwtPayload & {
+        userId: UUID;
+      };
+
+      if (!decoded.userId) {
+        return null;
+      }
+
+      // Check whether the refresh token exists and is not expired
+      const result = await pool.query(
+        `SELECT id, "userId"
+        FROM sessions
+        WHERE refresh_token = $1
+          AND "userId" = $2
+          AND expire_date > NOW()`,
+        [refToken, decoded.userId]
+      );
+
+      if (result.rows.length !== 1) {
+        return null;
+      }
+
+      return {
+        userId: result.rows[0].userId,
+        sessionId: result.rows[0].id
+      };
+
+    } catch (error) {
+      return null;
+    }
   }
 
-  generateAccessToken(username: string): string{
+  generateAccessToken(userid: string): string{
     const secret = process.env.JWT_ACCESS_SECRET;
     if (!secret) {
       throw new Error("JWT_ACCESS_SECRET is not defined");
     }
     const accessToken = jwt.sign(
-      { username },
+      { userid },
       secret,
       { expiresIn: `${accessTokenExpireMins}m` }
     );
     return accessToken; 
   }
 
-  async generateAndSaveRefreshToken(userId: UUID): Promise<string>{
+  async generateAndSaveRefreshToken(session: Session): Promise<string>{
     const secret = process.env.JWT_REFRESH_SECRET;
     if (!secret) {
       throw new Error("JWT_REFRESH_SECRET is not defined");
     }
     const refreshToken = jwt.sign(
-      { userId },
+      { userId: session.userId },
       secret,
       { expiresIn: `${refreshTokenExpireDays}d` }
     );
@@ -87,11 +130,21 @@ export class Auth {
       Date.now() + refreshTokenExpireDays * 24 * 60 * 60 * 1000
     );
 
-    await pool.query(
-      `INSERT INTO sessions ("userId", refresh_token, expire_date)
-      VALUES ($1, $2, $3)`,
-      [userId, refreshToken, expireDate]
-    );
+    if( !session.sessionId ) { // new Session
+      await pool.query(
+        `INSERT INTO sessions ("userId", refresh_token, expire_date)
+        VALUES ($1, $2, $3)`,
+        [session.userId, refreshToken, expireDate]
+      );
+    }
+    else { // existing Session
+      await pool.query(
+        `UPDATE sessions
+         SET refresh_token = $1, expire_date = $2
+         WHERE id = $3`,
+        [refreshToken, expireDate, session.sessionId]
+      );  
+    }
 
     return refreshToken;
   }

@@ -1,0 +1,100 @@
+<mxfile host="app.diagrams.net">
+  <diagram name="Page-1" id="H3jCPXBJrdjQuwnRaf2s">
+    <mxGraphModel dx="1239" dy="660" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="e65gr3TuUqPMwh62NaGb-1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#1ba1e2;strokeColor=#006EAF;fontSize=16;fontStyle=1;fontColor=#ffffff;" value="S1: Idle" vertex="1">
+          <mxGeometry height="40" width="693" x="200" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="e65gr3TuUqPMwh62NaGb-2" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeWidth=3;endFill=1;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="400" y="80" as="sourcePoint" />
+            <mxPoint x="400" y="160" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e65gr3TuUqPMwh62NaGb-3" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=default;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontStyle=1" value="T1: Send Request" vertex="1">
+          <mxGeometry height="30" width="150" x="325" y="100" as="geometry" />
+        </mxCell>
+        <mxCell id="e65gr3TuUqPMwh62NaGb-4" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#1ba1e2;strokeColor=#006EAF;fontSize=16;fontStyle=1;fontColor=#FFFFFF;" value="S2: Re&lt;span style=&quot;background-color: transparent;&quot;&gt;ceived Response&lt;/span&gt;" vertex="1">
+          <mxGeometry height="40" width="320" x="320" y="160" as="geometry" />
+        </mxCell>
+        <mxCell id="e65gr3TuUqPMwh62NaGb-5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#1ba1e2;strokeColor=#006EAF;fontSize=16;fontStyle=1;fontColor=#FFFFFF;" value="&lt;span style=&quot;background-color: transparent;&quot;&gt;S6: Process Response&lt;/span&gt;" vertex="1">
+          <mxGeometry height="40" width="693" x="200" y="560" as="geometry" />
+        </mxCell>
+        <mxCell id="e65gr3TuUqPMwh62NaGb-10" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeWidth=3;endFill=1;entryX=0.216;entryY=-0.027;entryDx=0;entryDy=0;" target="e65gr3TuUqPMwh62NaGb-5" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="360" y="200" as="sourcePoint" />
+            <mxPoint x="360" y="540" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e65gr3TuUqPMwh62NaGb-11" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=default;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontStyle=1" value="T2: Authenticated" vertex="1">
+          <mxGeometry height="30" width="150" x="290" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="e65gr3TuUqPMwh62NaGb-12" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeWidth=3;endFill=1;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="534" y="200" as="sourcePoint" />
+            <mxPoint x="534" y="280" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e65gr3TuUqPMwh62NaGb-13" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=default;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontStyle=1" value="T3: Unauthorized(401)" vertex="1">
+          <mxGeometry height="30" width="190" x="459" y="220" as="geometry" />
+        </mxCell>
+        <mxCell id="e65gr3TuUqPMwh62NaGb-14" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#1ba1e2;strokeColor=#006EAF;fontSize=16;fontStyle=1;fontColor=#ffffff;" value="S3: Refresh Check" vertex="1">
+          <mxGeometry height="40" width="443" x="450" y="280" as="geometry" />
+        </mxCell>
+        <mxCell id="e65gr3TuUqPMwh62NaGb-16" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeWidth=3;endFill=1;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="565" y="480" as="sourcePoint" />
+            <mxPoint x="565" y="560" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e65gr3TuUqPMwh62NaGb-17" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=default;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontStyle=1" value="T1: Send Request" vertex="1">
+          <mxGeometry height="30" width="150" x="490" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="e65gr3TuUqPMwh62NaGb-18" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#1ba1e2;strokeColor=#006EAF;fontSize=16;fontStyle=1;fontColor=#ffffff;" value="S4: Repeat Request" vertex="1">
+          <mxGeometry height="40" width="190" x="450" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="e65gr3TuUqPMwh62NaGb-19" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeWidth=3;endFill=1;entryX=0.549;entryY=-0.027;entryDx=0;entryDy=0;" target="e65gr3TuUqPMwh62NaGb-21" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="798" y="320" as="sourcePoint" />
+            <mxPoint x="798" y="400" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e65gr3TuUqPMwh62NaGb-20" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=default;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontStyle=1" value="T5: Failure" vertex="1">
+          <mxGeometry height="30" width="190" x="723" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="e65gr3TuUqPMwh62NaGb-21" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#1ba1e2;strokeColor=#006EAF;fontSize=16;fontStyle=1;fontColor=#ffffff;" value="S5: Login Request" vertex="1">
+          <mxGeometry height="40" width="210" x="683" y="440" as="geometry" />
+        </mxCell>
+        <mxCell id="8giBJVZ5CHh4HgXBENFp-1" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeWidth=3;endFill=1;entryX=0.607;entryY=0.018;entryDx=0;entryDy=0;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="565" y="320" as="sourcePoint" />
+            <mxPoint x="566" y="440" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8giBJVZ5CHh4HgXBENFp-2" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=default;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontStyle=1" value="T4: OK (200)" vertex="1">
+          <mxGeometry height="30" width="190" x="490" y="340" as="geometry" />
+        </mxCell>
+        <mxCell id="8giBJVZ5CHh4HgXBENFp-6" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeWidth=3;endFill=1;" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="798" y="480" as="sourcePoint" />
+            <mxPoint x="798" y="560" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8giBJVZ5CHh4HgXBENFp-8" edge="1" parent="1" style="endArrow=block;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeWidth=3;endFill=1;exitX=0.084;exitY=-0.027;exitDx=0;exitDy=0;entryX=0.101;entryY=0.95;entryDx=0;entryDy=0;" target="e65gr3TuUqPMwh62NaGb-1" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="240.00351043643224" y="560" as="sourcePoint" />
+            <mxPoint x="241.55" y="270" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="8giBJVZ5CHh4HgXBENFp-7" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=default;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontStyle=1" value="T1: Send Request" vertex="1">
+          <mxGeometry height="30" width="150" x="723" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="8giBJVZ5CHh4HgXBENFp-9" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=default;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontStyle=1" value="T6: Response Processed" vertex="1">
+          <mxGeometry height="60" width="190" x="150" y="340" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
