@@ -25,7 +25,7 @@ type BookDraft = {
   title: string;
   author: string;
   notes: string;
-  fileName: string;
+  imageFile: string;
 };
 
 type EngCroWord = {
@@ -52,6 +52,7 @@ function App() {
 
   const [gadgets, setGadgets] = useState<Gadget[]>([]);
   const [gadgetDraft, setGadgetDraft] = useState<Gadget | null>(null);
+  const [gadgetImage, setGadgetImage] = useState<File | null>(null);
 
 
   const [words, setWords] = useState<EngCroWord[]>([]);
@@ -66,14 +67,13 @@ function App() {
 
   const [searchFilter, setSearchFilter] = useState<string>("");
 
-  const [draft, setDraft] = useState<BookDraft>({title: "",author: "",notes: "", fileName:""});
+  const [draft, setDraft] = useState<BookDraft>({title: "",author: "",notes: "", imageFile:""});
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [mainHeader, setMainHeader] = useState<string>("Booksing (offline)");
   const [mode, setMode] = useState<modes>("offline");
 
-  const [selectedImage, setSelectedImage] = useState<string>("");
   const [previewUrl, setPreviewUrl] = useState<string>("");
 
   const sliderSize=8;
@@ -143,7 +143,6 @@ function App() {
   async function onModeView(currentBooks?: book[]) {
     setMode("view");
     setMainHeader("View Books");
-    setSelectedImage("");
     setPreviewUrl("");
 
     await updateMessage(currentBooks, 0);
@@ -169,11 +168,10 @@ function App() {
       title: "",
       author: "",
       notes: "",
-      fileName: ""
+      imageFile: ""
     });
 
     setSelectedFile(null);
-    setSelectedImage("");
     setPreviewUrl("");
 
     setMode("create");
@@ -193,7 +191,7 @@ function App() {
       title: books[currentIndex].title,
       author: books[currentIndex].author,
       notes: books[currentIndex].notes,
-      fileName: books[currentIndex].imageFile
+      imageFile: books[currentIndex].imageFile
     });
 
     console.log("selectedFile=", selectedFile);
@@ -242,53 +240,23 @@ function App() {
   }
 
 
-  async function onSaveGadget() {
-      console.log('Edit will send:', gadgetDraft );
+    
+  async function onBrowseGadgetImg() {
+    const input: HTMLInputElement = document.createElement("input");
+    input.type = "file";
+    input.accept = "image/*";
 
-      // Prepare the multipart form data
-      const formData = new FormData();
-      formData.append("title", draft.title.trim());
-      formData.append("author", draft.author.trim());
-      formData.append("notes", draft.notes);
-      if( selectedFile )
-        formData.append("image", selectedFile);
-      formData.append("image_file", draft.fileName);
-
-      try {
-        const bookId = books[currentIndex].id;
-        
-        const response = await fetchProtected(`/api/books/update/${bookId}`, {
-          method: "POST", body: formData, },
-          () => requestLogin());
-
-        if (!response.ok) {
-          throw new Error(await response.text() || "Could not save book.");
-        }
-
-        // Reload books so imageUrl is populated using existing logic
-        const updated = await getBooks();
-        setBooks(updated);
-        setFilteredBooks(updated);
-
-        // Show the updated book
-        setCurrentBook(updated.findIndex(b=>b.id==bookId));
-        setMode("view");
-        setMainHeader("Booksing (view)");
-
-        // Clear the create form state
-        setDraft({ title: "", author: "", notes: "", fileName: "" });
-        setSelectedFile(null);
-        setSelectedImage("");
-        setPreviewUrl("");
-
-        setBookMessage('Book updated succesfully');
-
-      } catch (error) {
-        console.error(error);
-        alert(error instanceof Error ? error.message : "Something went wrong.");
+    input.onchange = () => {
+      const file: File | null = input.files?.[0] || null;
+      if (file) {
+        console.log('Selected gadget image file:', file.name);
       }
+    };
+    input.click();
+  }
 
-  
+  async function onSaveGadget() {
+    console.log('Edit will send:', gadgetDraft );
   }
 
   async function onSave() {
@@ -297,7 +265,7 @@ function App() {
       console.log('Edit will send File:', selectedFile );
 
       // Basic validation
-      if (!draft.title.trim() || !draft.author.trim() || !draft.fileName.trim()) {
+      if (!draft.title.trim() || !draft.author.trim() || !draft.imageFile.trim()) {
         alert("Please enter a title, author, and file name");
         return;
       }
@@ -309,7 +277,7 @@ function App() {
       formData.append("notes", draft.notes);
       if( selectedFile )
         formData.append("image", selectedFile);
-      formData.append("image_file", draft.fileName);
+      formData.append("image_file", draft.imageFile);
 
       try {
         const bookId = books[currentIndex].id;
@@ -333,9 +301,8 @@ function App() {
         setMainHeader("Booksing (view)");
 
         // Clear the create form state
-        setDraft({ title: "", author: "", notes: "", fileName: "" });
+        setDraft({ title: "", author: "", notes: "", imageFile: "" });
         setSelectedFile(null);
-        setSelectedImage("");
         setPreviewUrl("");
 
         setBookMessage('Book updated succesfully');
@@ -359,7 +326,7 @@ function App() {
       formData.append("author", draft.author.trim());
       formData.append("notes", draft.notes);
       formData.append("image", selectedFile);
-      formData.append("image_file", draft.fileName);
+      formData.append("image_file", draft.imageFile);
 
       try {
         const response = await fetchProtected("/api/books/add", {
@@ -381,9 +348,8 @@ function App() {
         setMainHeader("Booksing (view)");
 
         // Clear the create form state
-        setDraft({ title: "", author: "", notes: "", fileName: "" });
+        setDraft({ title: "", author: "", notes: "", imageFile: "" });
         setSelectedFile(null);
-        setSelectedImage("");
         setPreviewUrl("");
 
         setBookMessage('Book created succesfully');
@@ -394,6 +360,10 @@ function App() {
       }
     }
   }
+   
+
+
+
 
    async function onBrowse() {
     const input: HTMLInputElement = document.createElement("input");
@@ -401,11 +371,10 @@ function App() {
     input.accept = "image/*";
 
     input.onchange = () => {
-      const file = input.files?.[0];
+      const file: File | null = input.files?.[0] || null;
       if (file) {
         setSelectedFile(file);
-        setSelectedImage(file.name);
-        setDraft({ ...draft, fileName: file.name });
+        setDraft({ ...draft, imageFile: file.name });
         setPreviewUrl(URL.createObjectURL(file));
       }
     };
@@ -516,7 +485,7 @@ function App() {
     if (!response.ok) {
       throw new Error(`Could not retrieve image for gadget ${gadgetId}`);
     }
-    const imageBlob = await response.blob();
+    const imageBlob: Blob = await response.blob();
     return URL.createObjectURL(imageBlob);
   }
 
@@ -526,7 +495,6 @@ function App() {
     const jsonGadgets = JSON.parse(body);
     const gadgets: Gadget[] = [];
     for( let gadget of jsonGadgets.gadgets ) {
-      //gadgets.push({id: gadget.id, title: gadget.title, image_file: gadget.image_file, content: gadget.content});
       const url: string = await getGadgetImage(gadget.id, gadget.image_file);
       gadgets.push({...gadget, image_url: url});
     };
@@ -952,11 +920,11 @@ function App() {
               <p>Image:</p>
               <input 
                 type="text"
-                value={mode === "create" || mode == "edit" ? draft.fileName : books[currentIndex].imageFile}
+                value={mode === "create" || mode == "edit" ? draft.imageFile : books[currentIndex].imageFile}
                 readOnly={mode=="view"}
                 onChange={(e) => setDraft({
                   ...draft,
-                  fileName: e.target.value
+                  imageFile: e.target.value
                 })}
               />
 
@@ -1159,7 +1127,7 @@ function App() {
               onClick={() => void onSaveGadget()}
               >
                 {"Save Gadget"}
-              </button>
+            </button>
 
               <br />
               <br />
@@ -1172,6 +1140,15 @@ function App() {
                       className="img-gadget"
                       alt={gadgetDraft?.title}
                     />
+
+                    <br />
+                  <button
+                    type="button"
+                    className="btn btn-primary ms-2"
+                    onClick={() => void onBrowseGadgetImg()}
+                    >
+                      {"Browse..."}
+                  </button>
 
                   <div className="card-body">
                        <input
