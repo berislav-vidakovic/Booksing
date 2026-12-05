@@ -254,7 +254,8 @@ async function saveImageFile(image_file: string, file: Express.Multer.File): Pro
     await fs.writeFile(imagePath, file.buffer);
 }
 
-app.get("/api/dict/ec", async (_request, response) => {
+app.get("/api/dict/ec", 
+  async (_request, response) => {
   try {
     const result = await pool.query(`
       SELECT id, eng, cro
@@ -278,65 +279,69 @@ app.get("/api/dict/ec", async (_request, response) => {
   }
 });
 
-app.post("/api/dict/update/:id", async (request, response) => {
-  const { id } = request.params;
-  const { eng, cro  } = request.body;
+app.post("/api/dict/update/:id", 
+  authService.authenticateAccessToken,
+  async (request, response) => {
+    const { id } = request.params;
+    const { eng, cro  } = request.body;
 
-  try {
-    if (!id) {
-      return response.status(400).json({
+    try {
+      if (!id) {
+        return response.status(400).json({
+          status: "error",
+          message: "Word ID is missing",
+        });
+      }
+
+      await pool.query(
+        `UPDATE engcro
+        SET eng=$2, cro=$3 
+        WHERE id = $1`,
+        [id, eng, cro]
+      );
+
+      response.status(200).json({
+        status: "ok"
+      });
+    } 
+    catch (error) {
+      console.error("Failed to update word:", error);
+      response.status(500).json({
         status: "error",
-        message: "Word ID is missing",
+        message: "Failed to update word"
       });
     }
-
-    await pool.query(
-      `UPDATE engcro
-       SET eng=$2, cro=$3 
-       WHERE id = $1`,
-      [id, eng, cro]
-    );
-
-    response.status(200).json({
-      status: "ok"
-    });
-  } 
-  catch (error) {
-    console.error("Failed to update word:", error);
-    response.status(500).json({
-      status: "error",
-      message: "Failed to update word"
-    });
-  }
 });
 
-app.post("/api/dict/delete/:id", async (request, response) => {
-  const { id } = request.params;
-  try {
-    if (!id) {
-      return response.status(400).json({
+app.post("/api/dict/delete/:id", 
+  authService.authenticateAccessToken,
+  async (request, response) => {
+    const { id } = request.params;
+    try {
+      if (!id) {
+        return response.status(400).json({
+          status: "error",
+          message: "Word ID is missing",
+        });
+      }
+
+      await pool.query(
+        `DELETE FROM engcro 
+        WHERE id = $1`,
+        [id]
+      );
+
+      response.status(200).json({
+        status: "ok"
+      });
+    } 
+    catch (error) {
+      console.error("Failed to delete word:", error);
+      response.status(500).json({
         status: "error",
-        message: "Word ID is missing",
+        message: "Failed to delete word"
       });
     }
-
-    await pool.query(
-      `DELETE FROM engcro 
-       WHERE id = $1`,
-      [id]
-    );
-
-    response.status(200).json({
-      status: "ok"
-    });
-  } 
-  catch (error) {
-    console.error("Failed to delete word:", error);
-    response.status(500).json({
-      status: "error",
-      message: "Failed to delete word"
-    });
-  }
 });
 
 

@@ -398,13 +398,13 @@ function App() {
   }
 
   async function onUpdateWord(id: string, cro: string, eng: string){
-     const response = await fetch(`/api/dict/update/${id}`, {
+     const response = await fetchProtected(`/api/dict/update/${id}`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({ cro, eng })
-      });
+        body: JSON.stringify({ cro, eng })  },
+        () => requestLogin() );
 
       if (!response.ok) {
         throw new Error(await response.text() || "Could not update word.");
@@ -417,9 +417,9 @@ function App() {
   }
 
     async function onDeleteWord(id: string){
-     const response = await fetch(`/api/dict/delete/${id}`, {
-        method: "POST"
-      });
+     const response = await fetchProtected(`/api/dict/delete/${id}`, {
+        method: "POST" },
+        () => requestLogin() );
 
       if (!response.ok) {
         throw new Error(await response.text() || "Could not delete word.");
