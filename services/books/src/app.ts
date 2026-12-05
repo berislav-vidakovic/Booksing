@@ -69,12 +69,12 @@ app.get("/api/getbooks", async (_request, response) => {
 app.get("/api/books/:id/image", async (request, response) => {
   try {
     // Get the filename belonging to this book
-    const bookResult = await pool.query(
+    const imageFile = await pool.query(
       "SELECT image_file FROM book WHERE id = $1",
       [request.params.id]
     );
 
-    if (bookResult.rows.length === 0) {
+    if (imageFile.rows.length === 0) {
       return response.sendStatus(404);
     }
 
@@ -90,7 +90,7 @@ app.get("/api/books/:id/image", async (request, response) => {
     // Combine directory and filename
     const imagePath = path.join(
       imgRoot.rows[0].value,
-      bookResult.rows[0].image_file
+      imageFile.rows[0].image_file
     );
 
     // Send the actual image
