@@ -45,7 +45,7 @@ app.get("/api/health/db", async (_request, response) => {
 app.get("/api/getbooks", async (_request, response) => {
   try {
     const result = await pool.query(`
-      SELECT id, title, author, image_path, notes
+      SELECT id, title, author, image_file, notes
       FROM book
       ORDER BY displayorder ASC NULLS LAST
     `);
@@ -70,7 +70,7 @@ app.get("/api/books/:id/image", async (request, response) => {
   try {
     // Get the filename belonging to this book
     const bookResult = await pool.query(
-      "SELECT image_path FROM book WHERE id = $1",
+      "SELECT image_file FROM book WHERE id = $1",
       [request.params.id]
     );
 
@@ -90,7 +90,7 @@ app.get("/api/books/:id/image", async (request, response) => {
     // Combine directory and filename
     const imagePath = path.join(
       imgRoot.rows[0].value,
-      bookResult.rows[0].image_path
+      bookResult.rows[0].image_file
     );
 
     // Send the actual image
@@ -129,9 +129,9 @@ app.post("/api/books/add", upload.single("image"),
     const id = randomUUID();
 
     const result = await pool.query(
-      `INSERT INTO book (id, title, author, notes, image_path)
+      `INSERT INTO book (id, title, author, notes, image_file)
        VALUES ($1, $2, $3, $4, $5)
-       RETURNING id, title, author, notes, image_path`,
+       RETURNING id, title, author, notes, image_file`,
       [id, title, author, notes, image_file ]
     );
 
@@ -173,9 +173,9 @@ app.post("/api/books/update/:id", upload.single("image"),
 
       const result = await pool.query(
         `UPDATE book 
-        SET title=$2, author=$3, notes=$4, image_path=$5
+        SET title=$2, author=$3, notes=$4, image_file=$5
         WHERE id = $1
-        RETURNING id, title, author, notes, image_path`,
+        RETURNING id, title, author, notes, image_file`,
         [id, title, author, notes, image_file ]
       );
 

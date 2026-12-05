@@ -43,7 +43,7 @@ export async function getBooks(): Promise<book[]> {
       const json = JSON.parse(result);
       books.length = 0;
       for( let aBook of json.books ){
-        const imageFile = aBook.image_path;
+        const imageFile = aBook.image_file;
         const imageUrl: string = await getBookImage(aBook.id, imageFile);
         books.push({ author: aBook.author,
                     title: aBook.title,
@@ -79,8 +79,11 @@ async function getBookImage(bookId: string, imgFile: string): Promise<string> {
   if (!response.ok) {
     throw new Error(`Could not retrieve image for book ${bookId}`);
   }
-  const imageBlob = await response.blob();
-  return URL.createObjectURL(imageBlob);
+  const imageBlob: Blob = await response.blob();
+
+  const imageUrl: string = URL.createObjectURL(imageBlob);
+  console.log(`Image URL for book ${bookId}: ${imageUrl}`);
+  return imageUrl;
 }
 
 

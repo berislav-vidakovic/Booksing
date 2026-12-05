@@ -715,7 +715,7 @@ function App() {
       />
      )}
 
-      <section className="check">
+      {content=='bookdetails' && <section className="check">
 
 
         <h2>{mainHeader}</h2>
@@ -805,7 +805,7 @@ function App() {
 
     </div>
 
-      </section>
+      </section>}
 
       {content=='bookdetails' && <section className="check">
 
@@ -1158,8 +1158,11 @@ function App() {
               className="btn btn-primary ms-2"
               onClick={() => void onSaveGadget()}
               >
-                {"Save"}
+                {"Save Gadget"}
               </button>
+
+              <br />
+              <br />
 
               {
                 <div className="card mb-3">
@@ -1171,9 +1174,16 @@ function App() {
                     />
 
                   <div className="card-body">
-                      <h4 className="card-title">
-                        {gadgetDraft?.title}
-                      </h4>
+                       <input
+                        type="text"
+                        value={gadgetDraft?.title}
+                        readOnly={false}
+                        style={{ fontSize: "1.3rem", fontWeight: "600", width: "100%" }}
+                        onChange={(e) => setGadgetDraft({
+                          ...gadgetDraft,
+                          title: e.target.value
+                        })}
+                      />
 
                       <textarea className="form-control" rows={12} 
                         value={gadgetDraft?.content} 
