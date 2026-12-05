@@ -242,6 +242,55 @@ function App() {
   }
 
 
+  async function onSaveGadget() {
+      console.log('Edit will send:', gadgetDraft );
+
+      // Prepare the multipart form data
+      const formData = new FormData();
+      formData.append("title", draft.title.trim());
+      formData.append("author", draft.author.trim());
+      formData.append("notes", draft.notes);
+      if( selectedFile )
+        formData.append("image", selectedFile);
+      formData.append("image_file", draft.fileName);
+
+      try {
+        const bookId = books[currentIndex].id;
+        
+        const response = await fetchProtected(`/api/books/update/${bookId}`, {
+          method: "POST", body: formData, },
+          () => requestLogin());
+
+        if (!response.ok) {
+          throw new Error(await response.text() || "Could not save book.");
+        }
+
+        // Reload books so imageUrl is populated using existing logic
+        const updated = await getBooks();
+        setBooks(updated);
+        setFilteredBooks(updated);
+
+        // Show the updated book
+        setCurrentBook(updated.findIndex(b=>b.id==bookId));
+        setMode("view");
+        setMainHeader("Booksing (view)");
+
+        // Clear the create form state
+        setDraft({ title: "", author: "", notes: "", fileName: "" });
+        setSelectedFile(null);
+        setSelectedImage("");
+        setPreviewUrl("");
+
+        setBookMessage('Book updated succesfully');
+
+      } catch (error) {
+        console.error(error);
+        alert(error instanceof Error ? error.message : "Something went wrong.");
+      }
+
+  
+  }
+
   async function onSave() {
     if (mode === "edit") {
       console.log('Edit will send:', draft );
@@ -1104,6 +1153,13 @@ function App() {
         (
           <section className="check">
              <span>Edit Gadget</span>
+             <button
+              type="button"
+              className="btn btn-primary ms-2"
+              onClick={() => void onSaveGadget()}
+              >
+                {"Save"}
+              </button>
 
               {
                 <div className="card mb-3">

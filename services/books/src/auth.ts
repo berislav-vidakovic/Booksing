@@ -23,7 +23,7 @@ export class Auth {
       console.log("Access token NOT received, checking...");
 
       return res.status(401).json({
-        message: "Authentication required"
+        message: "Authentication required, no Access token received"
       });
     }
 
