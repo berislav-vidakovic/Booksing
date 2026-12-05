@@ -356,8 +356,8 @@ function App() {
       if (file) {
         setSelectedFile(file);
         setSelectedImage(file.name);
+        setDraft({ ...draft, fileName: file.name });
         setPreviewUrl(URL.createObjectURL(file));
-        console.log("onBrowse-selectedFile=", file);
       }
     };
     input.click();
