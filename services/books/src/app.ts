@@ -106,7 +106,9 @@ app.get("/api/books/:id/image", async (request, response) => {
 
 
 // Protected endpoints -----------------------------------------------------
-app.post("/api/books/add", upload.single("image"), async (request, response) => {
+app.post("/api/books/add", upload.single("image"), 
+  authService.authenticateAccessToken,
+  async (request, response) => {
   try {
     const { title, author, notes, image_file  } = request.body;
 
@@ -149,73 +151,77 @@ app.post("/api/books/add", upload.single("image"), async (request, response) => 
 });
 
 
-app.post("/api/books/update/:id", upload.single("image"), async (request, response) => {
-  const { title, author, notes, image_file  } = request.body;
-  const { id } = request.params;
-  try {
-    if (!image_file || !title || !author) {
-      return response.status(400).json({
+app.post("/api/books/update/:id", upload.single("image"), 
+  authService.authenticateAccessToken,
+  async (request, response) => {
+    const { title, author, notes, image_file  } = request.body;
+    const { id } = request.params;
+    try {
+      if (!image_file || !title || !author) {
+        return response.status(400).json({
+          status: "error",
+          message: "Mandatory field(s) missing",
+        });
+      }
+
+      if (request.file ) {
+        if ( process.env.NODE_ENV === "development" )
+          console.log("Saving image file not supported for Dev");
+        else 
+          await saveImageFile(image_file, request.file);
+      }
+
+      const result = await pool.query(
+        `UPDATE book 
+        SET title=$2, author=$3, notes=$4, image_path=$5
+        WHERE id = $1
+        RETURNING id, title, author, notes, image_path`,
+        [id, title, author, notes, image_file ]
+      );
+
+      response.status(201).json({
+        status: "ok",
+        book: result.rows[0]
+      });
+    } 
+    catch (error) {
+      console.error("Failed to update book:", error);
+      response.status(500).json({
         status: "error",
-        message: "Mandatory field(s) missing",
+        message: "Failed to update book"
       });
     }
-
-    if (request.file ) {
-      if ( process.env.NODE_ENV === "development" )
-        console.log("Saving image file not supported for Dev");
-      else 
-        await saveImageFile(image_file, request.file);
-    }
-
-    const result = await pool.query(
-      `UPDATE book 
-       SET title=$2, author=$3, notes=$4, image_path=$5
-       WHERE id = $1
-       RETURNING id, title, author, notes, image_path`,
-      [id, title, author, notes, image_file ]
-    );
-
-    response.status(201).json({
-      status: "ok",
-      book: result.rows[0]
-    });
-  } 
-  catch (error) {
-    console.error("Failed to update book:", error);
-    response.status(500).json({
-      status: "error",
-      message: "Failed to update book"
-    });
-  }
 });
 
-app.post("/api/books/delete/:id", async (request, response) => {
-  const { id } = request.params;
-  try {
-    if (!id) {
-      return response.status(400).json({
+app.post("/api/books/delete/:id", 
+  authService.authenticateAccessToken,
+  async (request, response) => {
+    const { id } = request.params;
+    try {
+      if (!id) {
+        return response.status(400).json({
+          status: "error",
+          message: "Book ID is missing",
+        });
+      }
+
+      await pool.query(
+        `DELETE FROM book 
+        WHERE id = $1`,
+        [id]
+      );
+
+      response.status(200).json({
+        status: "ok"
+      });
+    } 
+    catch (error) {
+      console.error("Failed to delete book:", error);
+      response.status(500).json({
         status: "error",
-        message: "Book ID is missing",
+        message: "Failed to delete book"
       });
     }
-
-    await pool.query(
-      `DELETE FROM book 
-       WHERE id = $1`,
-      [id]
-    );
-
-    response.status(200).json({
-      status: "ok"
-    });
-  } 
-  catch (error) {
-    console.error("Failed to delete book:", error);
-    response.status(500).json({
-      status: "error",
-      message: "Failed to delete book"
-    });
-  }
 });
 
 

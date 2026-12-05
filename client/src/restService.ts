@@ -29,7 +29,8 @@ async function loginWithPassword(onLoginRequired?: () => Promise<LoginCredential
   return response;  
 }
 
-export async function sendRequest( endpoint: string, 
+// fetch wrapper for protected endpoints - refresh check, 1 retry, login with pwd if failed
+export async function fetchProtected( endpoint: string, 
     options: { method: "POST" | "GET", headers?: any, body?: any },
     onLoginRequired?: () => Promise<LoginCredentials | null>
   ): Promise<Response>{

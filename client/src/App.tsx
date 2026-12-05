@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { formatResponse, getBooks, type book  } from "./books";
-import { LoginCredentials, sendRequest } from "./restService";
+import { LoginCredentials, fetchProtected } from "./restService";
 import { LoginDialog } from "./LoginDialog";
 import { Collapse } from "bootstrap";
 
@@ -211,13 +211,13 @@ function App() {
     setIconMode("bi bi-trash me-2");
   }
 
-  async function onDelete() {
+  async function onDeleteBook() {
     if( mode != "delete") return;
 
     try {
-        const response = await fetch(`/api/books/delete/${books[currentIndex].id}`, {
+        const response = await fetchProtected(`/api/books/delete/${books[currentIndex].id}`, {
           method: "POST"
-        });
+        }, () => requestLogin());      
 
         if (!response.ok) {
           throw new Error(await response.text() || "Could not delete book.");
@@ -264,10 +264,10 @@ function App() {
 
       try {
         const bookId = books[currentIndex].id;
-        const response = await fetch(`/api/books/update/${bookId}`, {
-          method: "POST",
-          body: formData,
-        });
+        
+        const response = await fetchProtected(`/api/books/update/${bookId}`, {
+          method: "POST", body: formData, },
+          () => requestLogin());
 
         if (!response.ok) {
           throw new Error(await response.text() || "Could not save book.");
@@ -313,10 +313,9 @@ function App() {
       formData.append("image_file", draft.fileName);
 
       try {
-        const response = await fetch("/api/books/add", {
-          method: "POST",
-          body: formData,
-        });
+        const response = await fetchProtected("/api/books/add", {
+          method: "POST", body: formData, }, 
+          () => requestLogin());      
 
         if (!response.ok) {
           throw new Error(await response.text() || "Could not save book.");
@@ -513,7 +512,7 @@ function App() {
   }  
 
   async function onAddWord() {
-    const response = await sendRequest("/api/dict/add", {
+    const response = await fetchProtected("/api/dict/add", {
       method: "POST",
       headers: {
         "Content-Type": "application/json"
@@ -817,7 +816,7 @@ function App() {
 
             type="button"
             className="btn btn-danger ms-2"
-            onClick={() => void onDelete()}
+            onClick={() => void onDeleteBook()}
           >
             {"Confirm"}
 
