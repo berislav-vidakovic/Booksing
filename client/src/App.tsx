@@ -250,13 +250,32 @@ function App() {
       const file: File | null = input.files?.[0] || null;
       if (file) {
         console.log('Selected gadget image file:', file.name);
+        setGadgetImage(file);
+        setGadgetDraft({ ...gadgetDraft!, image_file: file.name });
+        //setPreviewUrl(URL.createObjectURL(file));
       }
     };
     input.click();
   }
 
   async function onSaveGadget() {
-    console.log('Edit will send:', gadgetDraft );
+
+    // Prepare the multipart form data
+    const formData = new FormData();
+    formData.append("title",    gadgetDraft?.title.trim() || "");
+    formData.append("content", gadgetDraft?.content.trim() || "");
+    formData.append("image_file", gadgetDraft?.image_file.trim() || "");
+    if( gadgetImage )
+      formData.append("image", gadgetImage);
+
+    console.log('Edit will send:', ...formData );
+
+    
+    const id: string = gadgetDraft!.id;
+
+
+
+
   }
 
   async function onSave() {
@@ -1142,6 +1161,16 @@ function App() {
                     />
 
                     <br />
+                     <input
+                        type="text"
+                        value={gadgetDraft?.image_file}
+                        readOnly={false}
+                        onChange={(e) => setGadgetDraft({
+                          ...gadgetDraft,
+                          image_file: e.target.value
+                        })}
+                      />
+
                   <button
                     type="button"
                     className="btn btn-primary ms-2"
