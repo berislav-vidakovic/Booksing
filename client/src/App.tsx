@@ -252,7 +252,7 @@ function App() {
         console.log('Selected gadget image file:', file.name);
         setGadgetImage(file);
         setGadgetDraft({ ...gadgetDraft!, image_file: file.name });
-        //setPreviewUrl(URL.createObjectURL(file));
+        setPreviewUrl(URL.createObjectURL(file));
       }
     };
     input.click();
@@ -269,13 +269,24 @@ function App() {
       formData.append("image", gadgetImage);
 
     console.log('Edit will send:', ...formData );
-
-    
     const id: string = gadgetDraft!.id;
+    try {
+      const response = await fetchProtected(`/api/gadgets/update/${id}`, {
+        method: "POST", body: formData, },
+        () => requestLogin());
 
+      if (!response.ok) {
+        throw new Error(await response.text() || "Could not save gadget.");
+      }
 
-
-
+      // Reload gadgets so imageUrl is populated using existing logic
+      const updated = await getGadgets();
+      setGadgets(updated);
+    } 
+    catch (error) {
+      console.error(error);
+      alert(error instanceof Error ? error.message : "Something went wrong.");
+    }
   }
 
   async function onSave() {
@@ -1136,73 +1147,130 @@ function App() {
         )
       }  
 
-      {content === 'gadgets' && gadgetDraft !== null &&
-        (
-          <section className="check">
-             <span>Edit Gadget</span>
-             <button
-              type="button"
-              className="btn btn-primary ms-2"
-              onClick={() => void onSaveGadget()}
-              >
-                {"Save Gadget"}
-            </button>
+     
+{content === 'gadgets' && gadgetDraft !== null && (
+  <section className="gadget-editor">
 
-              <br />
-              <br />
+    {/* Header */}
+    <div className="d-flex justify-content-between align-items-center mb-4">
+      <div>
+        <h4 className="mb-1">Edit Gadget</h4>
+        <small className="text-muted">
+          Update the gadget details and image
+        </small>
+      </div>
 
-              {
-                <div className="card mb-3">
-                  <div className="d-flex align-items-start">
-                    <img
-                      src={gadgetDraft?.image_url}
-                      className="img-gadget"
-                      alt={gadgetDraft?.title}
-                    />
+      <button
+        type="button"
+        className="btn btn-primary px-4"
+        onClick={() => void onSaveGadget()}
+      >
+        <i className="bi bi-save me-2"></i>
+        Save Gadget
+      </button>
+    </div>
 
-                    <br />
-                     <input
-                        type="text"
-                        value={gadgetDraft?.image_file}
-                        readOnly={false}
-                        onChange={(e) => setGadgetDraft({
-                          ...gadgetDraft,
-                          image_file: e.target.value
-                        })}
-                      />
+    {/* Editor Card */}
+    <div className="card border-0 shadow-sm">
+      <div className="card-body p-4">
 
-                  <button
-                    type="button"
-                    className="btn btn-primary ms-2"
-                    onClick={() => void onBrowseGadgetImg()}
-                    >
-                      {"Browse..."}
-                  </button>
+        <div className="row g-4">
 
-                  <div className="card-body">
-                       <input
-                        type="text"
-                        value={gadgetDraft?.title}
-                        readOnly={false}
-                        style={{ fontSize: "1.3rem", fontWeight: "600", width: "100%" }}
-                        onChange={(e) => setGadgetDraft({
-                          ...gadgetDraft,
-                          title: e.target.value
-                        })}
-                      />
+          {/* Left: Image */}
+          <div className="col-md-4">
+            <label className="form-label fw-semibold">
+              Gadget Image
+            </label>
 
-                      <textarea className="form-control" rows={12} 
-                        value={gadgetDraft?.content} 
-                        onChange={(e) => setGadgetDraft({...gadgetDraft, content: e.target.value})} 
-                      />
+            <div className="gadget-image-preview">
+              <img
+                src={previewUrl || gadgetDraft.image_url}
+                alt={gadgetDraft.title || "Gadget"}
+                className="img-fluid"
+              />
+            </div>
 
-                    </div>
-                  </div>
-                </div>
+            
+            <label className="form-label fw-semibold mt-3">
+              Image File
+            </label>
+
+            <input
+              type="text"
+              className="form-control"
+              value={gadgetDraft.image_file ?? ""}
+              onChange={(e) =>
+                setGadgetDraft({
+                  ...gadgetDraft,
+                  image_file: e.target.value
+                })
               }
-          </section>
-        )
-      }
+            />
+
+            <div className="d-flex justify-content-start mt-2">
+              <button
+                type="button"
+                className="btn btn-outline-primary"
+                onClick={() => void onBrowseGadgetImg()}
+              >
+                <i className="bi bi-folder2-open me-2"></i>
+                Browse...
+              </button>
+            </div>
+
+
+
+          </div>
+
+          {/* Right: Details */}
+          <div className="col-md-8">
+
+            <div className="mb-4">
+              <label className="form-label fw-semibold">
+                Gadget Title
+              </label>
+
+              <input
+                type="text"
+                className="form-control form-control-lg"
+                value={gadgetDraft.title ?? ""}
+                onChange={(e) =>
+                  setGadgetDraft({
+                    ...gadgetDraft,
+                    title: e.target.value
+                  })
+                }
+                placeholder="Enter gadget title"
+              />
+            </div>
+
+            <div>
+              <label className="form-label fw-semibold">
+                Description / Content
+              </label>
+
+              <textarea
+                className="form-control"
+                rows={14}
+                value={gadgetDraft.content ?? ""}
+                onChange={(e) =>
+                  setGadgetDraft({
+                    ...gadgetDraft,
+                    content: e.target.value
+                  })
+                }
+                placeholder="Enter gadget content..."
+              />
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </section>
+)}
+
 
     </main>
   );

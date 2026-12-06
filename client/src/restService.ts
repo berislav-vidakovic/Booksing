@@ -40,8 +40,8 @@ export async function fetchProtected( endpoint: string,
 
     if ( response.status == 401 ) { // Unauthorized - Access token invalid 
       console.log('Access token invalid, checking refresh token...');
-      response = await refreshCheck();
-      if ( response.ok ) { // repeat original request
+      response = await refreshCheck(); 
+      if ( response.ok ) { // true for HTTP status codes 200–299
         console.log('Refresh token valid, repeating original request...');
         response = await fetch(endpoint, optionsWithCookies );
       }

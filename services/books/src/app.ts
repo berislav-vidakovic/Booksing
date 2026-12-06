@@ -370,7 +370,48 @@ app.post("/api/dict/add",
     }
 });
 
-// -------------------------------------------------------------------------------
+// ----Gadgets------------------------------------------------------------------------
+app.post("/api/gadgets/update/:id", upload.single("image"), 
+  authService.authenticateAccessToken,
+  async (request, response) => {
+    const { title, content, image_file  } = request.body;
+    const { id } = request.params;
+    try {
+      if (!image_file || !title || !content) {
+        return response.status(400).json({
+          status: "error",
+          message: "Mandatory field(s) missing",
+        });
+      }
+
+      if (request.file ) {
+        if ( process.env.NODE_ENV === "development" )
+          console.log("Saving image file not supported for Dev");
+        else 
+          await saveImageFile(image_file, request.file);
+      }
+
+      const result = await pool.query(
+        `UPDATE gadgets 
+        SET title=$2, content=$3, image_file=$4
+        WHERE id = $1
+        RETURNING id, title, content, image_file`,
+        [id, title, content, image_file ]
+      );
+
+      response.status(201).json({
+        status: "ok",
+        gadget: result.rows[0]
+      });
+    } 
+    catch (error) {
+      console.error("Failed to update gadget:", error);
+      response.status(500).json({
+        status: "error",
+        message: "Failed to update gadget"
+      });
+    }
+});
 
 app.get("/api/gadgets", async (_request, response) => {
   try {

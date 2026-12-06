@@ -89,3 +89,46 @@ p {
   border-width: 1px;
   border-style: solid;
 }
+
+
+.gadget-editor {
+  padding: 20px;
+}
+
+.gadget-editor .card {
+  border-radius: 12px;
+}
+
+.gadget-image-preview {
+  width: 100%;
+  height: 240px;
+  background: #f5f6f8;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 12px;
+}
+
+.gadget-image-preview img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 6px;
+}
+
+.gadget-editor .form-control {
+  border-radius: 7px;
+}
+
+.gadget-editor textarea {
+  resize: vertical;
+  min-height: 280px;
+  line-height: 1.6;
+}
+
+.gadget-editor .btn {
+  border-radius: 7px;
+}
