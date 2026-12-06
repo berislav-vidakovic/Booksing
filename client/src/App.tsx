@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { formatResponse, getBooks, type book  } from "./books";
 import { LoginCredentials, fetchProtected, refreshCheck } from "./restService";
 import { LoginDialog } from "./LoginDialog";
+import { BookHeader } from "./BookHeader";
 import { Collapse } from "bootstrap";
 
 type CheckName = "health" | "database";
@@ -45,7 +46,6 @@ type EngCroWord = {
  
 function App() {
   const [databaseMessage, setDatabaseMessage] = useState(JSON.stringify({"message":"No DB connection checked yet."}));
-  const [loading, setLoading] = useState<CheckName | null>(null);
 
   const [books, setBooks] = useState<book[]>([]);
   const [filteredBooks, setFilteredBooks] = useState<book[]>(books);
@@ -76,7 +76,6 @@ function App() {
 
   const [previewUrl, setPreviewUrl] = useState<string>("");
 
-  const sliderSize=8;
   
   const [sliderIdxFirst, setSliderIdxFirst] = useState<number>(0);
 
@@ -103,10 +102,9 @@ function App() {
     useState<((credentials: LoginCredentials | null) => void) | null>(null);
 
   
-  useEffect(() => { onBooks(); }, []); // execute initially whne component mounts
+  useEffect(() => { onBooks(); }, []); // execute initially when component mounts
 
   async function check(name: CheckName) {
-    setLoading(name);
     const setMessage = setDatabaseMessage;
 
     try {
@@ -124,7 +122,7 @@ function App() {
         error instanceof Error ? `Request failed: ${error.message}` : "Request failed.",
       );
     } finally {
-      setLoading(null);
+      
     }
   }
 
@@ -482,23 +480,7 @@ function App() {
     ));
   }
 
-  function sliderBooks(): book[]{
-    let sliderWindow: book[] = filteredBooks;
-
-    if( sliderSize > filteredBooks.length){
-
-    }
-    else { // - All filtered books visible, no Prev/Next buttons
-      sliderWindow = filteredBooks.slice(sliderIdxFirst, sliderIdxFirst + sliderSize);
-      let i = 0;
-      while( sliderWindow.length < sliderSize ){
-        const book: book = filteredBooks[i++];
-        sliderWindow.push(book);  
-      }
-    }
-
-    return sliderWindow;
-  }
+  
 
   async function onPreview() {
     window.open("/preview/index.html", "_blank");
@@ -772,97 +754,18 @@ function App() {
       />
      )}
 
-      {content=='bookdetails' && <section className="check">
-
-
-        <h2>{mainHeader}</h2>
-
-        {false && books.length > 0 && <button
-          disabled={loading !== null}
-          onClick={() => void onPreview()}
-          type="button"
-          className="btn btn-outline-primary ms-2"
-        >
-          {"Preview"}
-        </button>}
-
-
-        <hr />
-
-    <div className="d-flex align-items-center justify-content-between gap-3 mb-2">
-      <p className="mb-0">
-        {books.length
-          ? `Showing ${Math.min(filteredBooks.length, sliderSize)} out of ${books.length} loaded book(s)`
-          : "(no books loaded)"}
-      </p>
-
-              <button
-        disabled={loading !== null}
-        onClick={() => void onLoadBooks()}
-        type="button"
-        className="btn btn-outline-primary ms-2"
-      >
-        {"Load"}
-      </button>
-
-       
-
-
-      <div className="input-group" style={{ maxWidth: "250px" }}>
-      
-
-
-        <span className="input-group-text">
-          <i className="bi bi-search"></i>
-        </span>
-
-        <input
-          type="text"
-          className="form-control"
-          placeholder="Search..."
-          value={searchFilter}
-          onChange={(e) => {
-            setSearchFilter(e.target.value);
-            filterBooks(e.target.value);
-          }}
-        />
-      </div>
-    </div>
-
-    <div className="d-flex flex-wrap gap-2">
-
-    {filteredBooks.length > sliderSize && <button
-      type="button"
-      className="btn btn-outline-primary  ms-2 text-start"
-      style={{ height: "100px", width: "16px", paddingLeft: "2px"}}
-      onClick={() => sliderMove(-1)}
-    >
-      {"<"}
-    </button>}
-
-      {filteredBooks.length > 0 && sliderBooks().map((book) => (
-        <div key={book.id}>
-          <img
-            className="bookcover-small"
-            src={book.imageUrl}
-            alt={book.title}
-            onClick={() => setCurrentBook(books.findIndex(b=>b.id==book.id) )}
-          />
-        </div>
-      ))}
-
-    {filteredBooks.length > sliderSize && <button
-      type="button"
-      className="btn btn-outline-primary ms-0 text-start"
-      style={{ height: "100px", width: "16px", paddingLeft: "2px"}}
-      onClick={() => sliderMove(1)}
-    >
-      {">"}
-    </button>}
-
-    </div>
-
-      </section>}
+      {content=='bookdetails' && <BookHeader
+          mainHeader={mainHeader}
+          books={books}
+          filteredBooks={filteredBooks}
+          onLoadBooks={onLoadBooks}
+          searchFilter={searchFilter}
+          setSearchFilter={setSearchFilter}
+          filterBooks={filterBooks}
+          sliderMove={sliderMove}
+          sliderIdxFirst={sliderIdxFirst}
+          setCurrentBook={setCurrentBook}
+      />}
 
       {content=='bookdetails' && <section className="check">
 
@@ -870,7 +773,7 @@ function App() {
         {/* Left-side buttons */}
         <div>
           <button
-            disabled={loading !== null}
+            disabled={false}
             onClick={() => void onModeView()}
             type="button"
             className="btn btn-primary ms-2"
@@ -1018,7 +921,7 @@ function App() {
               />
 
               { (mode == "create" || mode=="edit")  && <button
-                disabled={loading !== null}
+                disabled={false}
                 onClick={() => void onBrowse()}
                 type="button"
                 className="btn btn-primary ms-2"
@@ -1220,137 +1123,137 @@ function App() {
       }  
 
      
-{content === 'gadgets' && gadgetDraft !== null && (
-  <section className="gadget-editor">
+      {content === 'gadgets' && gadgetDraft !== null && (
+        <section className="gadget-editor">
 
-    {/* Header */}
-    <div className="d-flex justify-content-between align-items-center mb-4">
-      <div>
-        <h4 className="mb-1">Edit Gadget</h4>
-        <small className="text-muted">
-          Update the gadget details and image
-        </small>
-      </div>
-
-      <button
-        type="button"
-        className="btn btn-primary px-4"
-        onClick={() => void onSaveGadget()}
-      >
-        <i className="bi bi-save me-2"></i>
-        Save Gadget
-      </button>
-
-      <button
-          type="button"
-          className="btn btn-danger ms-2"
-          onClick={() => void onDeleteGadget()}
-        >
-          Delete
-      </button>
-
-    </div>
-
-    {/* Editor Card */}
-    <div className="card border-0 shadow-sm">
-      <div className="card-body p-4">
-
-        <div className="row g-4">
-
-          {/* Left: Image */}
-          <div className="col-md-4">
-            <label className="form-label fw-semibold">
-              Gadget Image
-            </label>
-
-            <div className="gadget-image-preview">
-              <img
-                src={previewUrl || gadgetDraft.image_url}
-                alt={gadgetDraft.title || "Gadget"}
-                className="img-fluid"
-              />
-            </div>
-
-            
-            <label className="form-label fw-semibold mt-3">
-              Image File
-            </label>
-
-            <input
-              type="text"
-              className="form-control"
-              value={gadgetDraft.image_file ?? ""}
-              onChange={(e) =>
-                setGadgetDraft({
-                  ...gadgetDraft,
-                  image_file: e.target.value
-                })
-              }
-            />
-
-            <div className="d-flex justify-content-start mt-2">
-              <button
-                type="button"
-                className="btn btn-outline-primary"
-                onClick={() => void onBrowseGadgetImg()}
-              >
-                <i className="bi bi-folder2-open me-2"></i>
-                Browse...
-              </button>
-            </div>
-
-
-
-          </div>
-
-          {/* Right: Details */}
-          <div className="col-md-8">
-
-            <div className="mb-4">
-              <label className="form-label fw-semibold">
-                Gadget Title
-              </label>
-
-              <input
-                type="text"
-                className="form-control form-control-lg"
-                value={gadgetDraft.title ?? ""}
-                onChange={(e) =>
-                  setGadgetDraft({
-                    ...gadgetDraft,
-                    title: e.target.value
-                  })
-                }
-                placeholder="Enter gadget title"
-              />
-            </div>
-
+          {/* Header */}
+          <div className="d-flex justify-content-between align-items-center mb-4">
             <div>
-              <label className="form-label fw-semibold">
-                Description / Content
-              </label>
-
-              <textarea
-                className="form-control"
-                rows={14}
-                value={gadgetDraft.content ?? ""}
-                onChange={(e) =>
-                  setGadgetDraft({
-                    ...gadgetDraft,
-                    content: e.target.value
-                  })
-                }
-                placeholder="Enter gadget content..."
-              />
+              <h4 className="mb-1">Edit Gadget</h4>
+              <small className="text-muted">
+                Update the gadget details and image
+              </small>
             </div>
 
-          </div>
-        </div>
-      </div>
-    </div>
+            <button
+              type="button"
+              className="btn btn-primary px-4"
+              onClick={() => void onSaveGadget()}
+            >
+              <i className="bi bi-save me-2"></i>
+              Save Gadget
+            </button>
 
-  </section>
-)}
+            <button
+                type="button"
+                className="btn btn-danger ms-2"
+                onClick={() => void onDeleteGadget()}
+              >
+                Delete
+            </button>
+
+          </div>
+
+          {/* Editor Card */}
+          <div className="card border-0 shadow-sm">
+            <div className="card-body p-4">
+
+              <div className="row g-4">
+
+                {/* Left: Image */}
+                <div className="col-md-4">
+                  <label className="form-label fw-semibold">
+                    Gadget Image
+                  </label>
+
+                  <div className="gadget-image-preview">
+                    <img
+                      src={previewUrl || gadgetDraft.image_url}
+                      alt={gadgetDraft.title || "Gadget"}
+                      className="img-fluid"
+                    />
+                  </div>
+
+                  
+                  <label className="form-label fw-semibold mt-3">
+                    Image File
+                  </label>
+
+                  <input
+                    type="text"
+                    className="form-control"
+                    value={gadgetDraft.image_file ?? ""}
+                    onChange={(e) =>
+                      setGadgetDraft({
+                        ...gadgetDraft,
+                        image_file: e.target.value
+                      })
+                    }
+                  />
+
+                  <div className="d-flex justify-content-start mt-2">
+                    <button
+                      type="button"
+                      className="btn btn-outline-primary"
+                      onClick={() => void onBrowseGadgetImg()}
+                    >
+                      <i className="bi bi-folder2-open me-2"></i>
+                      Browse...
+                    </button>
+                  </div>
+
+
+
+                </div>
+
+                {/* Right: Details */}
+                <div className="col-md-8">
+
+                  <div className="mb-4">
+                    <label className="form-label fw-semibold">
+                      Gadget Title
+                    </label>
+
+                    <input
+                      type="text"
+                      className="form-control form-control-lg"
+                      value={gadgetDraft.title ?? ""}
+                      onChange={(e) =>
+                        setGadgetDraft({
+                          ...gadgetDraft,
+                          title: e.target.value
+                        })
+                      }
+                      placeholder="Enter gadget title"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="form-label fw-semibold">
+                      Description / Content
+                    </label>
+
+                    <textarea
+                      className="form-control"
+                      rows={14}
+                      value={gadgetDraft.content ?? ""}
+                      onChange={(e) =>
+                        setGadgetDraft({
+                          ...gadgetDraft,
+                          content: e.target.value
+                        })
+                      }
+                      placeholder="Enter gadget content..."
+                    />
+                  </div>
+
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+      )}
 
 
     </main>
