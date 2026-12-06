@@ -3,7 +3,7 @@ export type LoginCredentials = {
   password: string;
 };
 
-async function refreshCheck(): Promise<Response>{
+export async function refreshCheck(): Promise<Response>{
   const response = await fetch("/api/auth/refreshcheck", {
                                method: "POST", } );
   console.log('Refresh check response:', await response.text() );

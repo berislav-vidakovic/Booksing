@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { formatResponse, getBooks, type book  } from "./books";
-import { LoginCredentials, fetchProtected } from "./restService";
+import { LoginCredentials, fetchProtected, refreshCheck } from "./restService";
 import { LoginDialog } from "./LoginDialog";
 import { Collapse } from "bootstrap";
 
@@ -1189,9 +1189,11 @@ function App() {
               {gadgets.map((gadget, index) => (
                 <div className="card mb-3" 
                   key={gadget.id || index}
-                  onDoubleClick={() => {
+                  onDoubleClick={async() => {
                     //alert(`Gadget "${gadget.title}" double-clicked!`);
-                    setGadgetDraft(gadget);
+                    const response = await refreshCheck(); 
+                    if ( response.ok )
+                      setGadgetDraft(gadget);
                   }}
                 >
                   <div className="d-flex align-items-start">
@@ -1207,7 +1209,7 @@ function App() {
                       </h4>
 
                       <p className="card-text">
-                        {gadget.content}
+                        {gadget.content.slice(0,50) + '...'}
                       </p>
                     </div>
                   </div>
