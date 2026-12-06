@@ -371,6 +371,37 @@ app.post("/api/dict/add",
 });
 
 // ----Gadgets------------------------------------------------------------------------
+app.post("/api/gadgets/delete/:id", 
+  authService.authenticateAccessToken,
+  async (request, response) => {
+    const { id } = request.params;
+    try {
+      if (!id) {
+        return response.status(400).json({
+          status: "error",
+          message: "Gadget ID is missing",
+        });
+      }
+
+      await pool.query(
+        `DELETE FROM gadgets
+        WHERE id = $1`,
+        [id]
+      );
+
+      response.status(200).json({
+        status: "ok"
+      });
+    } 
+    catch (error) {
+      console.error("Failed to delete gadget:", error);
+      response.status(500).json({
+        status: "error",
+        message: "Failed to delete gadget"
+      });
+    }
+});
+
 app.post("/api/gadgets/add", upload.single("image"), 
   authService.authenticateAccessToken,
   async (request, response) => {

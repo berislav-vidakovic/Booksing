@@ -232,11 +232,11 @@ function App() {
         setMainHeader("Booksing (view)");
 
         setBookMessage('Book deleted succesfully');
-      } 
-      catch (error) {
-        console.error(error);
-        alert(error instanceof Error ? error.message : "Something went wrong.");
-      }
+    } 
+    catch (error) {
+      console.error(error);
+      alert(error instanceof Error ? error.message : "Something went wrong.");
+    }
   }
 
 
@@ -295,6 +295,29 @@ function App() {
         () => requestLogin());
     }
     return response;
+  }
+
+  
+  async function onDeleteGadget() {
+    const id: string = gadgetDraft!.id;
+     try {
+        const response = await fetchProtected(`/api/gadgets/delete/${id}`, {
+          method: "POST"
+        }, () => requestLogin());      
+
+        if (!response.ok) {
+          throw new Error(await response.text() || "Could not delete gadget.");
+        }
+
+        // Reload gadgets so imageUrl is populated using existing logic
+        const updated = await getGadgets();
+        setGadgets(updated);
+    } 
+    catch (error) {
+      console.error(error);
+      alert(error instanceof Error ? error.message : "Something went wrong.");
+    }
+    
   }
 
   async function onSaveGadget() {
@@ -1215,6 +1238,15 @@ function App() {
         <i className="bi bi-save me-2"></i>
         Save Gadget
       </button>
+
+      <button
+          type="button"
+          className="btn btn-danger ms-2"
+          onClick={() => void onDeleteGadget()}
+        >
+          Delete
+      </button>
+
     </div>
 
     {/* Editor Card */}
