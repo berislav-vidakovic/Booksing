@@ -31,21 +31,23 @@ async function loginWithPassword(onLoginRequired?: () => Promise<LoginCredential
 
 // fetch wrapper for protected endpoints - refresh check, 1 retry, login with pwd if failed
 export async function fetchProtected( endpoint: string, 
-    options: { method: "POST" | "GET", headers?: any, body?: any },
+    options: RequestInit = {},
     onLoginRequired?: () => Promise<LoginCredentials | null>
   ): Promise<Response>{
 
-    let response = await fetch(endpoint, { ...options, credentials: "include" } );
+    const optionsWithCookies: RequestInit = { ...options, credentials: "include" };
+    let response = await fetch(endpoint, optionsWithCookies );
+
     if ( response.status == 401 ) { // Unauthorized - Access token invalid 
       console.log('Access token invalid, checking refresh token...');
       response = await refreshCheck();
-      if ( !response.ok ) {  // Unauthorized - Refresh token invalid 
+      if ( response.ok ) { // repeat original request
+        console.log('Refresh token valid, repeating original request...');
+        response = await fetch(endpoint, optionsWithCookies );
+      }
+      else {  // UnAuthorized or other - Refresh token invalid 
         console.log('Refresh token invalid, login with password...');
         response = await loginWithPassword(onLoginRequired);      
-      }
-      else { // repeat original request
-        console.log('Refresh token valid, repeating original request...');
-        response = await fetch(endpoint, { ...options, credentials: "include" } );
       }
     }
     return response;
