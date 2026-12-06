@@ -371,6 +371,49 @@ app.post("/api/dict/add",
 });
 
 // ----Gadgets------------------------------------------------------------------------
+app.post("/api/gadgets/add", upload.single("image"), 
+  authService.authenticateAccessToken,
+  async (request, response) => {
+  try {
+    const { title, content, image_file  } = request.body;
+
+    if (!image_file) {
+      return response.status(400).json({
+        status: "error",
+        message: "image_file is required",
+      });
+    }
+
+    if (request.file ) {
+      if ( process.env.NODE_ENV === "development" )
+        console.log("Saving image file not supported for Dev");
+      else 
+        await saveImageFile(image_file, request.file);
+    }
+
+    const id = randomUUID();
+    const result = await pool.query(
+      `INSERT INTO gadgets (id, title, content, image_file)
+       VALUES ($1, $2, $3, $4)
+       RETURNING id, title, content, image_file`,
+      [id, title, content, image_file ]
+    );
+
+    response.status(201).json({
+      status: "ok",
+      gadget: result.rows[0]
+    });
+
+  } catch (error) {
+    console.error("Failed to create gadget:", error);
+
+    response.status(500).json({
+      status: "error",
+      message: "Failed to create gadget"
+    });
+  }
+});
+
 app.post("/api/gadgets/update/:id", upload.single("image"), 
   authService.authenticateAccessToken,
   async (request, response) => {

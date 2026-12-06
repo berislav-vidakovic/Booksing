@@ -258,6 +258,45 @@ function App() {
     input.click();
   }
 
+  async function onAddGadget() {
+    setGadgetDraft({
+      id: "",
+      title: "",
+      content: "",
+      image_file: "",
+      image_url:""
+    });
+  }
+
+
+ 
+
+  async function editOrAddGadget(id: string, formData: FormData): Promise<Response> {
+    let response: Response;
+    if( id != "") { //Edit
+      response = await fetchProtected(`/api/gadgets/update/${id}`, {
+        method: "POST", body: formData, },
+        () => requestLogin());
+    }
+    else{ // Add
+      if( formData.get("image") == null ) 
+        return new Response(
+          JSON.stringify({ message: "Gadget image is required." }),
+          {
+            status: 400,
+            statusText: "Bad Request",
+            headers: {
+              "Content-Type": "application/json"
+            }
+          }
+        );
+      response = await fetchProtected(`/api/gadgets/add`, {
+        method: "POST", body: formData, },
+        () => requestLogin());
+    }
+    return response;
+  }
+
   async function onSaveGadget() {
 
     // Prepare the multipart form data
@@ -268,13 +307,10 @@ function App() {
     if( gadgetImage )
       formData.append("image", gadgetImage);
 
-    console.log('Edit will send:', ...formData );
+    console.log('Save will send:', ...formData );
     const id: string = gadgetDraft!.id;
     try {
-      const response = await fetchProtected(`/api/gadgets/update/${id}`, {
-        method: "POST", body: formData, },
-        () => requestLogin());
-
+      const response = await editOrAddGadget(id, formData);
       if (!response.ok) {
         throw new Error(await response.text() || "Could not save gadget.");
       }
@@ -1112,9 +1148,20 @@ function App() {
       {content === 'gadgets' && gadgetDraft === null &&
         (
             <section className="check">
-              <h5>
-                Gadgets ({gadgets.length} item(s))
-              </h5>
+             <div className="d-flex justify-content-between align-items-center mb-3">
+                <h5 className="mb-0">
+                  Gadgets [{gadgets.length} item(s)]
+                </h5>
+
+                <button
+                  type="button"
+                  className="btn btn-success"
+                  onClick={() => void onAddGadget()}
+                >
+                  <i className="bi bi-plus-circle me-2"></i>
+                  Add 
+                </button>
+              </div>
 
               {gadgets.map((gadget, index) => (
                 <div className="card mb-3" 
