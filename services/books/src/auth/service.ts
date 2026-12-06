@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import { pool } from "./db.js";
+import { pool } from "../db.js";
 import jwt from "jsonwebtoken";
 import { RequestHandler, Response } from "express";
 import { UUID } from "crypto";
@@ -15,36 +15,31 @@ export interface Session {
   sessionId: UUID | null;
 }
 
+
 export class Auth {
   authenticateAccessToken: RequestHandler = (req, res, next) => {
     const token = req.cookies?.[ACC_TOKEN_COOKIE];
-
     if (!token) {
       console.log("Access token NOT received, checking...");
-
       return res.status(401).json({
         message: "Authentication required, no Access token received"
       });
     }
 
     const secret = process.env.JWT_ACCESS_SECRET;
-
     if (!secret) {
       console.error("JWT_ACCESS_SECRET is not defined");
       return res.status(500).json({
         message: "Internal server error"
       });
     }
-
     console.log("Access token received, checking...");
-
     try {
       jwt.verify(token, secret);
       console.log("Access token valid");
-
       next();
-
-    } catch (error) {
+    } 
+    catch (error) {
       return res.status(401).json({
         message: "Invalid or expired access token"
       });
@@ -170,3 +165,6 @@ export class Auth {
   }
   
 }
+
+
+export const authService: Auth = new Auth();

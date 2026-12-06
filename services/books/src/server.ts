@@ -1,4 +1,7 @@
 import { app } from "./app.js";
+import "./auth/login.js";
+import "./auth/refresh.js";
+
 import { config } from "./config.js";
 import { pool } from "./db.js";
 

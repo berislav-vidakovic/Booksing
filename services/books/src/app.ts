@@ -3,16 +3,12 @@ import { pool } from "./db.js";
 import path from "path";
 import fs from "fs/promises";
 import multer from "multer";
-import { randomUUID, UUID } from "crypto";
-import bcrypt from 'bcryptjs';
-import { Auth, ACC_TOKEN_COOKIE, REF_TOKEN_COOKIE, Session } from './auth.js';
-import { AuthMiddleware } from './authMiddleware.js';
+import { randomUUID } from "crypto";
+import {  authService } from './auth/service.js';
 import cookieParser from "cookie-parser";
 
 export const app = express();
 
-export const authService: Auth = new Auth();
-const authMiddleware: AuthMiddleware = new AuthMiddleware();
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -42,6 +38,7 @@ app.get("/api/health/db", async (_request, response) => {
   }
 });
 
+// Books ------------------------------------------------
 app.get("/api/getbooks", async (_request, response) => {
   try {
     const result = await pool.query(`
@@ -102,10 +99,6 @@ app.get("/api/books/:id/image", async (request, response) => {
   }
 });
 
-
-
-
-// Protected endpoints -----------------------------------------------------
 app.post("/api/books/add", upload.single("image"), 
   authService.authenticateAccessToken,
   async (request, response) => {
@@ -149,7 +142,6 @@ app.post("/api/books/add", upload.single("image"),
     });
   }
 });
-
 
 app.post("/api/books/update/:id", upload.single("image"), 
   authService.authenticateAccessToken,
@@ -224,7 +216,7 @@ app.post("/api/books/delete/:id",
     }
 });
 
-
+// common -------------------------------------
 async function saveImageFile(image_file: string, file: Express.Multer.File): Promise<void>
 {
     // Extract only the filename from a path, removing any directory components
@@ -254,6 +246,7 @@ async function saveImageFile(image_file: string, file: Express.Multer.File): Pro
     await fs.writeFile(imagePath, file.buffer);
 }
 
+// Dict --------------------------------------------------
 app.get("/api/dict/ec", 
   async (_request, response) => {
   try {
@@ -343,7 +336,6 @@ app.post("/api/dict/delete/:id",
       });
     }
 });
-
 
 app.post("/api/dict/add", 
   authService.authenticateAccessToken,
@@ -548,60 +540,4 @@ app.get("/api/gadgets/:id/image", async (request, response) => {
   }
 });
 
-// Auth-related endpoints -----------------------------------------------------
 
-app.post("/api/auth/refreshcheck", async (request, response) => {
-  // Extract ref token from cookies
-  const refToken = request.cookies?.[REF_TOKEN_COOKIE];
-
-  if (!refToken) {
-    console.log("Refresh token NOT received, checking...");
-    return response.status(401).json({
-      message: "Authentication required"
-    });
-  }
-
-  // extract userId from refresh token and check DB entry
-  const session: Session | null = await authService.validateRefreshToken(refToken);
-  if (!session) {
-    console.log("Refresh token invalid or expired");
-    return response.status(401).json({
-      message: "Invalid or expired refresh token"
-    });
-  }
-
-  // Generate new access token and refresh token
-  const accessToken = authService.generateAccessToken(session.userId.toString());
-
-  // Session splits flows for INSERT vs UPDATE of refresh token in DB
-  const refreshToken = await authService.generateAndSaveRefreshToken(session);
-  
-  // Set access token cookie
-  authService.setCookie( response, ACC_TOKEN_COOKIE, accessToken );
-  authService.setCookie( response, REF_TOKEN_COOKIE, refreshToken );    
-
-  response.status(200).json({status: "Refresh check successful. New Tokens generated"});
-});
-
-app.post("/api/login", async (req, res) => {
-  try {
-    const { username, password } = req.body;
-    const userId: UUID | null = await authService.validateCredentials(username, password);
-    if( !userId )
-      return res.status(401).send("Invalid credentials");
-    else{
-      // Generate access token and refresh token
-      const accessToken = authService.generateAccessToken(username);
-      const refreshToken = await authService.generateAndSaveRefreshToken({ userId, sessionId: null });
-      // Set access token cookie
-      authService.setCookie( res, ACC_TOKEN_COOKIE, accessToken );
-      authService.setCookie( res, REF_TOKEN_COOKIE, refreshToken );    
-
-      return res.status(200).send("Login successful");
-    }
-
-  } catch (error) {
-    console.error(error);
-    res.status(500).send("Could not login");
-  }
-});
