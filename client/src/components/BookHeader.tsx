@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import type { book } from "./books"
+import type { book } from "../books"
 
 const sliderSize=8;
 

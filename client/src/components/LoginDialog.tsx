@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { LoginCredentials } from "./restService";
+import { LoginCredentials } from "../restService";
 
 interface LoginDialogProps {
   onOK: (credentials: LoginCredentials) => void;
