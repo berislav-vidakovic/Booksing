@@ -10,22 +10,30 @@ export async function refreshCheck(): Promise<Response>{
   return response;
 }
 
-async function loginWithPassword(onLoginRequired?: () => Promise<LoginCredentials | null>)
+export async function loginWithPassword(onLoginRequired?: () => Promise<LoginCredentials | null>,
+  setCredentials?: React.Dispatch<React.SetStateAction<{ username: string, password: string }>>
+)
              : Promise<Response>{
   const credentials = await onLoginRequired?.();
   console.log('Credentials entered: ', credentials);
   // TODO handle cancel - null credentials
   const response = await fetch("/api/login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        username: credentials?.username,
-        password: credentials?.password
-      })}
-    );
-  await processLoginResponse(response);
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      username: credentials?.username,
+      password: credentials?.password
+    })}
+  );
+  if( response.ok && setCredentials && credentials ){
+    setCredentials({
+      username: credentials.username,
+      password: credentials.password
+    });
+  }
+
   return response;  
 }
 
@@ -53,6 +61,4 @@ export async function fetchProtected( endpoint: string,
     return response;
   }
 
-  async function processLoginResponse(response: Response){
-    console.log('Login response:', await response.text() )
-  }
+  

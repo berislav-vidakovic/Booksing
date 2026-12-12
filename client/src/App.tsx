@@ -7,6 +7,7 @@ import { BookBody, type modes, type BookDraft } from "./components/BookBody";
 import { Collapse } from "bootstrap";
 import { Dict, EngCroWord } from "./components/Dict";
 import { type Gadget, GagdetComponent } from "./components/Gadget";
+import { Settings } from "./components/Settings";
 
 type CheckName = "health" | "database";
 
@@ -69,11 +70,7 @@ function App() {
 
   const [showLoginDialog, setShowLoginDialog] = useState<boolean>(false);
   const [credentials, setCredentials] = useState({
-    username: "Admin",
-    password: ""
-  });
-
-  // Store the Promise's resolve function so the dialog can call it.
+    username: "(none)", password: "" });
   const [resolveLogin, setResolveLogin] =
     useState<((credentials: LoginCredentials | null) => void) | null>(null);
 
@@ -777,6 +774,17 @@ function App() {
         previewUrl={previewUrl}
         onBrowseGadgetImg={onBrowseGadgetImg}        
       />}  
+
+       {content === 'settings' && <Settings
+        showLoginDialog={showLoginDialog}
+        setShowLoginDialog={setShowLoginDialog}
+        credentials={credentials}
+        setCredentials={setCredentials}
+        resolveLogin={resolveLogin}
+        setResolveLogin={setResolveLogin}
+        requestLogin={requestLogin}
+       
+       />}  
      
     </main>
   );
