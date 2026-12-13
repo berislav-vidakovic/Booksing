@@ -4,7 +4,15 @@ import "./auth/refresh.js";
 
 import { config } from "./config.js";
 import { pool } from "./db.js";
-import { msalClient, oidcRedirectUri } from "./auth/oidc.js";
+import {
+  msalClient,
+  oidcRedirectUri,
+  oidcTransactions,
+  cryptoProvider,
+  generateRandomValue,
+  OIDC_STATE_COOKIE,
+  oidcTransactionLifetime
+} from "./auth/oidc.js";
 
 const server = app.listen(config.port, () => {
   console.log(`Server listening on http://localhost:${config.port}`);
@@ -30,3 +38,67 @@ function shutdown(signal: string): void {
 
 process.once("SIGINT", () => shutdown("SIGINT"));
 process.once("SIGTERM", () => shutdown("SIGTERM"));
+
+
+app.get("/api/auth/oidc/login", async (req, res) => {
+  try {
+    // 1. Generate state and nonce
+    const state = generateRandomValue();
+    const nonce = generateRandomValue();
+
+    // 2. Generate PKCE values
+    const { verifier, challenge } =
+      await cryptoProvider.generatePkceCodes();
+
+    // 3. Build the Microsoft authorization URL
+    const authUrl = await msalClient.getAuthCodeUrl({
+      scopes: ["openid", "profile"],
+      redirectUri: oidcRedirectUri,
+      responseMode: "query",
+      state,
+      nonce,
+      codeChallenge: challenge,
+      codeChallengeMethod: "S256",
+      extraQueryParameters: {
+        ui_locales: "en-GB",
+        mkt: "en-GB"
+      }
+    });
+
+    // 4. Store the temporary login transaction
+    if (oidcTransactions.size >= 1000) {
+      return res.status(503).json({
+        message: "Too many pending login attempts. Please try again later."
+      });
+    }
+    oidcTransactions.set(state, {
+      nonce,
+      codeVerifier: verifier,
+      expiresAt: Date.now() + oidcTransactionLifetime
+    });
+
+    // Remove abandoned login attempts
+    setTimeout(() => {
+      oidcTransactions.delete(state);
+    }, oidcTransactionLifetime).unref();
+
+    // 5. Associate the login attempt with the browser
+    res.cookie(OIDC_STATE_COOKIE, state, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      maxAge: oidcTransactionLifetime,
+      path: "/api/auth/callback"
+    });
+
+    // 6. Redirect browser to Microsoft
+    res.redirect(authUrl);
+
+  } catch (error) {
+    console.error("Failed to initiate OIDC login");
+
+    res.status(500).json({
+      message: "Failed to initiate OIDC login"
+    });
+  }
+});
