@@ -28,7 +28,7 @@ app.post("/api/auth/refreshcheck", async (request, response) => {
   // Session splits flows for INSERT vs UPDATE of refresh token in DB
   const refreshToken = await authService.generateAndSaveRefreshToken(session);
   
-  // Set access token cookie
+  // Set token cookies
   authService.setCookie( response, ACC_TOKEN_COOKIE, accessToken );
   authService.setCookie( response, REF_TOKEN_COOKIE, refreshToken );    
 

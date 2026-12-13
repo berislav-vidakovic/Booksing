@@ -61,8 +61,8 @@
             <mxPoint x="798" y="400" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="e65gr3TuUqPMwh62NaGb-20" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=default;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontStyle=1" value="T5: Failure" vertex="1">
-          <mxGeometry height="30" width="190" x="723" y="340" as="geometry" />
+        <mxCell id="e65gr3TuUqPMwh62NaGb-20" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=default;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontStyle=1" value="T5: Error" vertex="1">
+          <mxGeometry height="30" width="190" x="704" y="340" as="geometry" />
         </mxCell>
         <mxCell id="e65gr3TuUqPMwh62NaGb-21" parent="1" style="rounded=1;whiteSpace=wrap;html=1;roundedPerimeter=1;fillColor=#1ba1e2;strokeColor=#006EAF;fontSize=16;fontStyle=1;fontColor=#ffffff;" value="S5: Login Request" vertex="1">
           <mxGeometry height="40" width="210" x="683" y="440" as="geometry" />
@@ -88,10 +88,10 @@
             <mxPoint x="241.55" y="270" as="targetPoint" />
           </mxGeometry>
         </mxCell>
-        <mxCell id="8giBJVZ5CHh4HgXBENFp-7" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=default;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontStyle=1" value="T1: Send Request" vertex="1">
-          <mxGeometry height="30" width="150" x="723" y="500" as="geometry" />
+        <mxCell id="8giBJVZ5CHh4HgXBENFp-7" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=default;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontStyle=1" value="T6: Send Login Request" vertex="1">
+          <mxGeometry height="30" width="190" x="698" y="500" as="geometry" />
         </mxCell>
-        <mxCell id="8giBJVZ5CHh4HgXBENFp-9" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=default;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontStyle=1" value="T6: Response Processed" vertex="1">
+        <mxCell id="8giBJVZ5CHh4HgXBENFp-9" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=default;align=center;verticalAlign=middle;rounded=0;fontSize=16;fontStyle=1" value="T7: Response Processed" vertex="1">
           <mxGeometry height="60" width="190" x="150" y="340" as="geometry" />
         </mxCell>
       </root>
