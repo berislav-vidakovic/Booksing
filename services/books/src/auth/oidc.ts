@@ -40,3 +40,16 @@ export const oidcTransactionLifetime = 10 * 60 * 1000;
 export function generateRandomValue(): string {
   return randomBytes(32).toString("base64url");
 }
+
+
+export interface OidcIdTokenClaims {
+  iss?: string;
+  aud?: string;
+  tid?: string;
+  oid?: string;
+  sub?: string;
+  name?: string;
+  preferred_username?: string;
+  roles?: string[];
+  nonce?: string;
+}

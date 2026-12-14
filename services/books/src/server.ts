@@ -11,7 +11,8 @@ import {
   cryptoProvider,
   generateRandomValue,
   OIDC_STATE_COOKIE,
-  oidcTransactionLifetime
+  oidcTransactionLifetime,
+  OidcIdTokenClaims
 } from "./auth/oidc.js";
 
 const server = app.listen(config.port, () => {
@@ -162,12 +163,28 @@ app.get("/api/auth/callback", async (req, res) => {
       codeVerifier: transaction.codeVerifier,
       nonce: transaction.nonce
     });
-    
+
+    const claims = tokenResponse.idTokenClaims as OidcIdTokenClaims | undefined;
+
+    if (!claims) {
+      return res.status(401).json({
+        message: "OIDC ID token claims missing"
+      });
+    }
+
     return res.status(200).json({
       message: "OIDC token exchange successful",
-      idTokenReceived: !!tokenResponse.idToken,
-      idTokenClaimsReceived: !!tokenResponse.idTokenClaims,
-      accountReceived: !!tokenResponse.account
+      identity: {
+        iss: claims.iss,
+        aud: claims.aud,
+        tid: claims.tid,
+        oid: claims.oid,
+        sub: claims.sub,
+        name: claims.name,
+        preferred_username: claims.preferred_username,
+        roles: claims.roles ?? []
+      },
+      nonceMatches: claims.nonce === transaction.nonce
     });
   } 
   catch (error) {
