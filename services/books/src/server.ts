@@ -102,3 +102,61 @@ app.get("/api/auth/oidc/login", async (req, res) => {
     });
   }
 });
+
+app.get("/api/auth/callback", (req, res) => {
+
+  const code = req.query.code;
+  const state = req.query.state;
+  const cookieState = req.cookies?.[OIDC_STATE_COOKIE];
+
+  // 1. Validate required parameters
+  if (
+    typeof code !== "string" || !code ||
+    typeof state !== "string" || !state
+  ) {
+    return res.status(400).json({
+      message: "Missing or invalid OIDC parameters"
+    });
+  }
+
+  // 2. Compare returned state with browser cookie
+  if (state !== cookieState) {
+    return res.status(400).json({
+      message: "OIDC state mismatch"
+    });
+  }
+
+  // 3. Retrieve the original login transaction
+  const transaction = oidcTransactions.get(state);
+
+  if (!transaction) {
+    return res.status(400).json({
+      message: "OIDC login transaction not found"
+    });
+  }
+
+  // 4. Consume the transaction (single use)
+  oidcTransactions.delete(state);
+
+  res.clearCookie(OIDC_STATE_COOKIE, {
+    path: "/api/auth/callback",
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax"
+  });
+
+  // 5. Check expiration
+  if (transaction.expiresAt <= Date.now()) {
+    return res.status(400).json({
+      message: "OIDC login transaction expired"
+    });
+  }
+
+  // Temporary diagnostic response
+  return res.status(200).json({
+    message: "OIDC login transaction validated"
+  });
+
+});
+
+
