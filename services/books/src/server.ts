@@ -58,6 +58,7 @@ app.get("/api/auth/oidc/login", async (req, res) => {
       state,
       nonce,
       codeChallenge: challenge,
+      prompt: "consent", // select_account login consent none
       codeChallengeMethod: "S256",
       extraQueryParameters: {
         ui_locales: "en-GB",
@@ -103,7 +104,7 @@ app.get("/api/auth/oidc/login", async (req, res) => {
   }
 });
 
-app.get("/api/auth/callback", (req, res) => {
+app.get("/api/auth/callback", async (req, res) => {
 
   const code = req.query.code;
   const state = req.query.state;
@@ -152,11 +153,34 @@ app.get("/api/auth/callback", (req, res) => {
     });
   }
 
-  // Temporary diagnostic response
-  return res.status(200).json({
-    message: "OIDC login transaction validated"
-  });
+  // 6. Exchange the authorization code for tokens
+  try {
+    const tokenResponse = await msalClient.acquireTokenByCode({
+      code,
+      scopes: ["openid", "profile"],
+      redirectUri: oidcRedirectUri,
+      codeVerifier: transaction.codeVerifier,
+      nonce: transaction.nonce
+    });
+    
+    return res.status(200).json({
+      message: "OIDC token exchange successful",
+      idTokenReceived: !!tokenResponse.idToken,
+      idTokenClaimsReceived: !!tokenResponse.idTokenClaims,
+      accountReceived: !!tokenResponse.account
+    });
+  } 
+  catch (error) {
+    console.error("OIDC token exchange failed");
+    if (error instanceof Error) {
+      console.error("Error name:", error.name);
+      console.error("Error message:", error.message);
+    }
 
+    return res.status(500).json({
+      message: "OIDC token exchange failed"
+    });
+  }
 });
 
 
